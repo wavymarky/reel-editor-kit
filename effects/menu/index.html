@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Style Menu</title>
+<style>
+:root{--bg:#F5F5F2;--card:#FFFFFF;--ink:#1A1A1A;--muted:#666660;--line:#E2E2DC;--hi:#5CC8FF;--slate:#2C3540}
+@media (prefers-color-scheme:dark){:root{--bg:#15171B;--card:#1E2127;--ink:#F1F1EE;--muted:#A0A09A;--line:#2D3138}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,Inter,sans-serif}
+header{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line);padding:16px 24px 12px}
+h1{margin:0 0 4px;font:700 28px/1.1 -apple-system,BlinkMacSystemFont,Inter,sans-serif}h1 span{color:var(--hi)}
+.intro{margin:0 0 10px;color:var(--muted);max-width:760px}
+nav{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+nav a{color:var(--ink);text-decoration:none;padding:4px 10px;border:1px solid var(--line);border-radius:999px;font-size:13px}
+nav a:hover{border-color:var(--hi)}
+.filter{margin-left:auto;display:flex;gap:4px}.filter button{font:inherit;font-size:13px;padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--ink);cursor:pointer}
+.filter button.on{background:var(--ink);color:var(--bg)}
+main{padding:8px 24px 64px}section{padding-top:20px}h2{font:700 22px -apple-system,BlinkMacSystemFont,Inter,sans-serif;margin:0 0 2px}.sub{margin:0 0 12px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px;margin-top:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+.shot{position:relative;aspect-ratio:9/16;background:#000}.shot img{width:100%;height:100%;object-fit:cover;display:block;cursor:zoom-in}
+.shot span{display:none}.shot.missing{background:repeating-linear-gradient(135deg,var(--line) 0 12px,transparent 12px 24px);display:flex;align-items:center;justify-content:center}
+.shot.missing span{display:block;color:var(--muted);font-size:13px;background:var(--card);padding:4px 10px;border-radius:999px}
+.meta{padding:10px 12px 12px}.row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 8px;align-items:baseline}
+h3{margin:0;font-size:15px}.meta p{margin:6px 0 0;color:var(--muted);font-size:13px}.meta p:empty{display:none}
+.tag{font-size:11px;padding:1px 7px;border-radius:999px;white-space:nowrap}.tag.brand{background:var(--hi);color:#1A1A1A}.tag.ugc{background:var(--slate);color:#fff}
+ul{margin:8px 0 0;padding-left:18px;font-size:13px}li{margin:2px 0}.order{color:var(--ink)!important}
+code{font:12px ui-monospace,Menlo,monospace;background:var(--line);padding:1px 4px;border-radius:4px}
+details{margin-top:8px;font-size:12px}summary{cursor:pointer;color:var(--muted)}pre{white-space:pre-wrap;word-break:break-word;font:11px/1.35 ui-monospace,Menlo,monospace;background:var(--bg);padding:8px;border-radius:6px;max-height:240px;overflow:auto}
+.card.hide{display:none}
+#zoom{position:fixed;inset:0;background:rgba(0,0,0,.85);display:none;align-items:center;justify-content:center;z-index:5;cursor:zoom-out}#zoom img{max-height:94vh;max-width:94vw;border-radius:10px}
+@media (max-width:600px){header{position:static}h1{font-size:24px}header,main{padding-left:16px;padding-right:16px}.grid{grid-template-columns:repeat(2,1fr);gap:10px}.filter{margin-left:0}}
+</style></head><body>
+<header><h1>Reel Kit <span>Style Menu</span></h1>
+<p class="intro">Every effect, caption style and grade the pipeline can build, plus starter recipes. Order from it: "preset: Talking Head Explainer, but with ugc-check". The stills are made from your own footage and <code>brand-kit/tokens.css</code>: run <code>python3 scripts/style_menu.py --base &lt;take&gt;</code> (any take you've already cut) to make or refresh them.</p>
+<nav><a href="#presets">Starter recipes</a><a href="#captions">Captions</a><a href="#titles-cards">Titles &amp; cards</a><a href="#camera">Camera</a><a href="#native-text-ugc">Native text (UGC)</a><a href="#grades">Grades</a><div class="filter"><button class="on" data-f="all">All</button><button data-f="brand">Brand</button><button data-f="ugc">UGC</button></div></nav></header>
+<main><section id="presets"><h2>Starter recipes</h2><p class=sub>Effect combos that work together. Name one in the edit request and the storyboard starts from it.</p><div class="grid"><article class="card" data-mode="brand"><div class="shot"><img loading="lazy" src="thumbs/setup-payoff.jpg" alt="Talking Head Explainer" onerror="this.parentNode.classList.add('missing');this.remove()"><span>no still yet</span></div><div class="meta"><div class="row"><h3>Talking Head Explainer</h3><span class="tag brand">Brand</span></div><p></p><ul><li>captions: sleek-word or word</li><li>setup-payoff hook</li><li>punch-ins on key lines</li><li>comment-card for a viewer question</li><li>title-card at a chapter</li><li>cta-card to close</li><li>no music</li></ul><p class="order">Order it: <code>preset: Talking Head Explainer</code></p><details><summary>reel.json (times relative to the window)</summary><pre>[
+ {
+  &quot;type&quot;: &quot;setup-payoff&quot;,
+  &quot;setup&quot;: &quot;one color got&quot;,
+  &quot;payoff&quot;: &quot;7× more *views.*&quot;,
+  &quot;aside&quot;: &quot;can you see why?&quot;,
+  &quot;y&quot;: 400
+ }
+]</pre></details></div></article><article class="card" data-mode="brand"><div class="shot"><img loading="lazy" src="thumbs/image-card.jpg" alt="Product Story" onerror="this.parentNode.classList.add('missing');this.remove()"><span>no still yet</span></div><div class="meta"><div class="row"><h3>Product Story</h3><span class="tag brand">Brand</span></div><p></p><ul><li>quote hook in setup-payoff</li><li>punch on the punchline</li><li>mid-video titles in helv</li><li>B-roll of the product</li><li>image-card of the exact product to close</li><li>speed 1.2x</li></ul><p class="order">Order it: <code>preset: Product Story</code></p><details><summary>reel.json (times relative to the window)</summary><pre>[
+ {
+  &quot;type&quot;: &quot;image-card&quot;,
+  &quot;src&quot;: &quot;work/_menu-assets/sample.png&quot;,
+  &quot;caption&quot;: &quot;The product · Sage&quot;,
+  &quot;y&quot;: 360,
+  &quot;width&quot;: 620
+ }
+]</pre></details></div></article><article class="card" data-mode="brand"><div class="shot"><img loading="lazy" src="thumbs/stat.jpg" alt="Big Number" onerror="this.parentNode.classList.add('missing');this.remove()"><span>no still yet</span></div><div class="meta"><div class="row"><h3>Big Number</h3><span class="tag brand">Brand</span></div><p></p><ul><li>focus + stat on the number as it&#x27;s said</li><li>kinetic for the one line that matters</li><li>scene beat for the low point</li></ul><p class="order">Order it: <code>preset: Big Number</code></p><details><summary>reel.json (times relative to the window)</summary><pre>[
+ {
+  &quot;type&quot;: &quot;focus&quot;
+ },
+ {
+  &quot;type&quot;: &quot;stat&quot;,
+  &quot;value&quot;: 200,
+  &quot;suffix&quot;: &quot;K+&quot;,
+  &quot;label&quot;: &quot;views in a week&quot;,
+  &quot;countAt&quot;: 0.2
+ }
+]</pre></details></div></article><article class="card" data-mode="ugc"><div class="shot"><img loading="lazy" src="thumbs/ugc-offer.jpg" alt="UGC Talking Ad" onerror="this.parentNode.classList.add('missing');this.remove()"><span>no still yet</span></div><div class="meta"><div class="row"><h3>UGC Talking Ad</h3><span class="tag ugc">UGC</span></div><p></p><ul><li>no grade</li><li>one-word UGC captions</li><li>separate hook take + alt hooks</li><li>ugc-pop on features</li><li>punch-ins</li><li>ugc-offer then ugc-cta</li><li>deliver main + alt hooks</li></ul><p class="order">Order it: <code>preset: UGC Talking Ad</code></p><details><summary>reel.json (times relative to the window)</summary><pre>[
+ {
+  &quot;type&quot;: &quot;ugc-offer&quot;,
+  &quot;kicker&quot;: &quot;This week&quot;,
+  &quot;was&quot;: &quot;$109&quot;,
+  &quot;price&quot;: &quot;$89&quot;,
+  &quot;sub&quot;: &quot;Code DEMO20&quot;
+ }
+]</pre></details></div></article><article class="card" data-mode="ugc"><div class="shot"><img loading="lazy" src="thumbs/ugc-tag.jpg" alt="Color Says About You" onerror="this.parentNode.classList.add('missing');this.remove()"><span>no still yet</span></div><div class="meta"><div class="row"><h3>Color Says About You</h3><span class="tag ugc">UGC</span></div><p></p><ul><li>ugc-tag title, one color chip per word</li><li>3-word yellow-highlight captions after the title</li><li>one color per beat</li></ul><p class="order">Order it: <code>preset: Color Says About You</code></p><details><summary>reel.json (times relative to the window)</summary><pre>[
+ {
+  &quot;type&quot;: &quot;ugc-tag&quot;,
+  &quot;y&quot;: &quot;17%&quot;,
+  &quot;size&quot;: 88,
+  &quot;stagger&quot;: 0.15,
+  &quot;chips&quot;: [
+   {
+    &quot;text&quot;: &quot;WHAT&quot;,
+    &quot;color&quot;: &quot;#111111&quot;
+   },
+   {
+    &quot;text&quot;: &quot;YOUR&quot;,
+    &quot;color&quot;: &quot;#F59AC0&quot;
+   },
+   {
+    &quot;text&quot;: &quot;BOTTLE&quot;,
+    &quot;color&quot;: &quot;#2340C8&quot;
+   },
+   {
+    &quot;text&quot;: &quot;COLOR&quot;,
+    &quot;color&quot;: &quot;#6F3FC8&quot;
+   },
+   {
+    &quot;text&quot;: &quot;SAYS&quot;,
+    &quot;color&quot;: &quot;#FFD60A&quot;
+   }
+  ]
+ }
+]</pre></details></div></article><article class="card" data-mode="ugc"><div class="shot"><img loading="lazy" src="thumbs/ugc-acronym.jpg" alt="Acronym Reveal" onerror="this.parentNode.classList.add('missing');this.remove()"><span>no still yet</span></div><div class="meta"><div class="row"><h3>Acronym Reveal</h3><span class="tag ugc">UGC</span></div><p></p><ul><li>punch on the hook</li><li>ugc-acronym, one letter per feature</li><li>no captions</li><li>ugc-pop closer</li></ul><p class="order">Order it: <code>preset: Acronym Reveal</code></p><details><summary>reel.json (times relative to the window)</summary><pre>[
+ {
+  &quot;type&quot;: &quot;ugc-acronym&quot;,
+  &quot;y&quot;: &quot;15%&quot;,
+  &quot;x&quot;: &quot;9%&quot;,
+  &quot;items&quot;: [
+   {
+    &quot;letter&quot;: &quot;F&quot;,
+    &quot;text&quot;: &quot;fast&quot;,
+    &quot;at&quot;: 0.2
+   },
+   {
+    &quot;letter&quot;: &quot;A&quot;,
+    &quot;text&quot;: &quot;affordable&quot;,
+    &quot;at&quot;: 0.7
+   },
+   {
+    &quot;letter&quot;: &quot;S&quot;,
+    &quot;text&quot;: &quot;simple setup&quot;,
+    &quot;at&quot;: 1.2
+   },
+   {
+    &quot;letter&quot;: &quot;T&quot;,
+    &quot;text&quot;: &quot;tough build&quot;,
+    &quot;at&quot;: 1.7
+   }
+  ]
+ }
+]</pre></details></div></article><article class="card" data-mode="ugc"><div class="shot"><img loading="lazy" src="thumbs/ugc-check.jpg" alt="Benefit Checklist" onerror="this.parentNode.classList.add('missing');this.remove()"><span>no still yet</span></div><div class="meta"><div class="row"><h3>Benefit Checklist</h3><span class="tag ugc">UGC</span></div><p></p><ul><li>ugc-pop for the flavor/variant</li><li>ugc-check list filling in line by line</li><li>B-roll of the product</li><li>ugc-cta with the offer</li></ul><p class="order">Order it: <code>preset: Benefit Checklist</code></p><details><summary>reel.json (times relative to the window)</summary><pre>[
+ {
+  &quot;type&quot;: &quot;ugc-check&quot;,
+  &quot;at&quot;: 0.1,
+  &quot;text&quot;: &quot;leak proof&quot;,
+  &quot;y&quot;: &quot;20%&quot;
+ },
+ {
+  &quot;type&quot;: &quot;ugc-check&quot;,
+  &quot;at&quot;: 0.55,
+  &quot;text&quot;: &quot;keeps it cold&quot;,
+  &quot;y&quot;: &quot;27%&quot;
+ },
+ {
+  &quot;type&quot;: &quot;ugc-check&quot;,
+  &quot;at&quot;: 1.0,
+  &quot;text&quot;: &quot;fits a cup holder&quot;,
+  &quot;y&quot;: &quot;34%&quot;
+ }
+]</pre></details></div></article></div></section><section id="captions"><h2>Captions</h2><div class="grid"><article class="card" data-mode="brand"><div class="shot"><img loading="lazy" src="thumbs/captions-sleek-word.jpg" alt="Sleek word (default)" onerror="this.parentNode.classList.add('missing');this.remove()"><span>no still yet</span></div><div class="meta"><div class="row"><h3>Sleek word (default)</h3><span class="tag brand">Brand</span></div><p><code>style: &quot;sleek-word&quot;</code>. One word at a time, TikTok Sans Bold, white, no outline, soft shadow. Config <code>default_caption_style</code>.</p></div></article><article class="card" data-mode="brand"><div class="shot"><img loading="lazy" src="thumbs/captions-sleek.jpg" alt="Sleek" onerror="this.parentNode.classList.add('missing');this.remove()"><span>no still yet</span></div><div class="meta"><div class="row"><h3>Sleek</h3><span class="tag brand">Brand</span></div><p><code>style: &quot;sleek&quot;</code>. 3-word line that fills dim to white as each word is spoken.</p></div></article><article class="card" data-mode="brand"><div class="shot"><img loading="lazy" src="thumbs/captions-word.jpg" alt="Word (minimal)" onerror="this.parentNode.classList.add('missing');this.remove()"><span>no still yet</span></div><div class="meta"><div class="row"><h3>Word (minimal)</h3><span class="tag brand">Brand</span></div><p><code>style: &quot;word&quot;</code>. One word at a time in --font-body, white, soft shadow.</p></div></article><article class="card" data-mode="brand"><div class="shot"><img loading="lazy" src="thumbs/captions-yellow.jpg" alt="Yellow (minimal)" onerror="this.parentNode.classList.add('missing');this.remove()"><span>no still yet</span></div><div class="meta"><div class="row"><h3>Yellow (minimal)</h3><span class="tag brand">Brand</span></div><p><code>style: &quot;yellow&quot;</code>. 3 words, spoken word in TikTok yellow.</p></div></article><article class="card" data-mode="brand"><div class="shot"><img loading="lazy" src="thumbs/captions-classic.jpg" alt="Classic" onerror="this.parentNode.classList.add('missing');this.remove()"><span>no still yet</span></div><div class="meta"><div class="row"><h3>Classic</h3><span class="tag brand">Brand</span></div><p><code>style: &quot;classic&quot;</code>. Up to 4 words, spoken word in --accent.</p></div></article><article class="card" data-mode="ugc"><div class="shot"><img loading="lazy" src="thumbs/captions-ugc.jpg" alt="UGC captions" onerror="this.parentNode.classList.add('missing');this.remove()"><span>no still yet</span></div><div class="meta"><div class="row"><h3>UGC captions</h3><span class="tag ugc">UGC</span></div><p>One word at a time, UPPERCASE, heavy TikTok Sans, black outline. Default for client talking ads.</p></div></article></div></section><section id="titles-cards"><h2>Titles &amp; cards</h2><div class="grid"><article class="card" data-mode="brand"><div class="shot"><img loading="lazy" src="thumbs/setup-payoff.jpg" alt="setup-payoff" onerror="this.parentNode.classList.add('missing');this.remove()"><span>no still yet</span></div><div class="meta"><div class="row"><h3>setup-payoff</h3><span class="tag brand">Brand</span></div><p>Hook and mid-video titles: small setup line, big payoff, small aside; *word* in the accent. Words blur in. <code>font</code> looks: helv (default), serif, sans, display, pair, pairmix, interblack, playmont, brand.</p><details><summary>reel.json (times relative to the window)</summary><pre>[
+ {
+  &quot;type&quot;: &quot;setup-payoff&quot;,
+  &quot;setup&quot;: &quot;one color got&quot;,
+  &quot;payoff&quot;: &quot;7× more *views.*&quot;,
+  &quot;aside&quot;: &quot;can you see why?&quot;,
+  &quot;y&quot;: 400
+ }
+]</pre></details></div></article><article class="card" data-mode="brand"><div class="shot"><img loading="lazy" src="thumbs/label-title.jpg" alt="label-title" onerror="this.parentNode.classList.add('missing');this.remove()"><span>no still yet</span></div><div class="meta"><div class="row"><h3>label-title</h3><span class="tag brand">Brand</span></div><p>Small serif intro line, optional Lobster word, display caps in --accent with an --accent-2 echo.</p><details><summary>reel.json (times relative to the window)</summary><pre>[
+ {
+  &quot;type&quot;: &quot;label-title&quot;,
+  &quot;label&quot;: &quot;Day 1 of 90&quot;,
+  &quot;script&quot;: &quot;honestly&quot;,
+  &quot;text&quot;: &quot;Worth it?&quot;,
+  &quot;y&quot;: 330
+ }
+]</pre></details></div></article><article class="card" data-mode="brand"><div class="shot"><img loading="lazy" src="thumbs/title-card.jpg" alt="title-card" onerror="this.parentNode.classList.add('missing');this.remove()"><span>no still yet</span></div><div class="meta"><div class="row"><h3>title-card</h3><span class="tag brand">Brand</span></div><p>Same lockup on a full-frame --slate card. Chapter breaks; hide captions under it.</p><details><summary>reel.json (times relative to the window)</summary><pre>[
+ {
+  &quot;type&quot;: &quot;title-card&quot;,
+  &quot;label&quot;: &quot;The timeline&quot;,
+  &quot;script&quot;: &quot;give it&quot;,
+  &quot;text&quot;: &quot;90 days&quot;
+ }
+]</pre></details></div></article><article class="card" data-mode="brand"><div class="shot"><img loading="lazy" src="thumbs/stat.jpg" alt="stat" onerror="this.parentNode.classList.add('missing');this.remove()"><span>no still yet</span></div><div class="meta"><div class="row"><h3>stat</h3><span class="tag brand">Brand</span></div><p>Count-up number on its word (&quot;200K+&quot;) with a label after it. Shown with <code>focus</code>.</p><details><summary>reel.json (times relative to the window)</summary><pre>[
+ {
+  &quot;type&quot;: &quot;focus&quot;
+ },
+ {
+  &quot;type&quot;: &quot;stat&quot;,
+  &quot;value&quot;: 200,
+  &quot;suffix&quot;: &quot;K+&quot;,
+  &quot;label&quot;: &quot;views in a week&quot;,
+  &quot;countAt&quot;: 0.2
+ }
+]</pre></details></div></article><article class="card" data-mode="brand"><div class="shot"><img loading="lazy" src="thumbs/kinetic.jpg" alt="kinetic" onerror="this.parentNode.classList.add('missing');this.remove()"><span>no still yet</span></div><div class="meta"><div class="row"><h3>kinetic</h3><span class="tag brand">Brand</span></div><p>Poster-style phrase: small words + one big glowing serif/caps word, each word on its spoken time.</p><details><summary>reel.json (times relative to the window)</summary><pre>[
+ {
+  &quot;type&quot;: &quot;kinetic&quot;,
+  &quot;text&quot;: &quot;small words\n*one big word*&quot;,
+  &quot;y&quot;: 640
+ }
+]</pre></details></div></article><article class="card" data-mode="brand"><div class="shot"><img loading="lazy" src="thumbs/cta-card.jpg" alt="cta-card" onerror="this.parentNode.classList.add('missing');this.remove()"><span>no still yet</span></div><div class="meta"><div class="row"><h3>cta-card</h3><span class="tag brand">Brand</span></div><p>Closing &quot;Comment KEYWORD&quot; box: --accent fill, --ink border, --accent-2 echo.</p><details><summary>reel.json (times relative to the window)</summary><pre>[
+ {
+  &quot;type&quot;: &quot;cta-card&quot;,
+  &quot;keyword&quot;: &quot;Guide&quot;,
+  &quot;text&quot;: &quot;Comment {keyword} and I&#x27;ll send you the link&quot;
+ }
+]</pre></details></div></article><article class="card" data-mode="brand"><div class="shot"><img loading="lazy" src="thumbs/comment-card.jpg" alt="comment-card" onerror="this.parentNode.classList.add('missing');this.remove()"><span>no still yet</span></div><div class="meta"><div class="row"><h3>comment-card</h3><span class="tag brand">Brand</span></div><p>Instagram-style comment on a paper card. Answer a question someone asked.</p><details><summary>reel.json (times relative to the window)</summary><pre>[
+ {
+  &quot;type&quot;: &quot;comment-card&quot;,
+  &quot;user&quot;: &quot;jake.rivera&quot;,
+  &quot;ago&quot;: &quot;3h&quot;,
+  &quot;text&quot;: &quot;Does this actually work or is it placebo?&quot;,
+  &quot;likes&quot;: 214
+ }
+]</pre></details></div></article><article class="card" data-mode="brand"><div class="shot"><img loading="lazy" src="thumbs/image-card.jpg" alt="image-card" onerror="this.parentNode.classList.add('missing');this.remove()"><span>no still yet</span></div><div class="meta"><div class="row"><h3>image-card</h3><span class="tag brand">Brand</span></div><p>Product still on a paper card with an --accent-2 border and a caption line.</p><details><summary>reel.json (times relative to the window)</summary><pre>[
+ {
+  &quot;type&quot;: &quot;image-card&quot;,
+  &quot;src&quot;: &quot;work/_menu-assets/sample.png&quot;,
+  &quot;caption&quot;: &quot;The product · Sage&quot;,
+  &quot;y&quot;: 360,
+  &quot;width&quot;: 620
+ }
+]</pre></details></div></article><article class="card" data-mode="brand"><div class="shot"><img loading="lazy" src="thumbs/color-chip.jpg" alt="color-chip" onerror="this.parentNode.classList.add('missing');this.remove()"><span>no still yet</span></div><div class="meta"><div class="row"><h3>color-chip</h3><span class="tag brand">Brand</span></div><p>Color name on a pill filled with that color. Tier lists, colorways.</p><details><summary>reel.json (times relative to the window)</summary><pre>[
+ {
+  &quot;type&quot;: &quot;color-chip&quot;,
+  &quot;text&quot;: &quot;Sage&quot;,
+  &quot;color&quot;: &quot;#9CB59A&quot;,
+  &quot;y&quot;: 960
+ }
+]</pre></details></div></article><article class="card" data-mode="brand"><div class="shot"><img loading="lazy" src="thumbs/struck-icon.jpg" alt="struck-icon" onerror="this.parentNode.classList.add('missing');this.remove()"><span>no still yet</span></div><div class="meta"><div class="row"><h3>struck-icon</h3><span class="tag brand">Brand</span></div><p>App/icon tiles that pop in and get an --accent-2 strike. &quot;Stop using X&quot;.</p><details><summary>reel.json (times relative to the window)</summary><pre>[
+ {
+  &quot;type&quot;: &quot;struck-icon&quot;,
+  &quot;icons&quot;: [
+   {
+    &quot;name&quot;: &quot;Pills&quot;,
+    &quot;letters&quot;: &quot;Rx&quot;
+   },
+   {
+    &quot;name&quot;: &quot;Hats&quot;,
+    &quot;letters&quot;: &quot;Ht&quot;
+   }
+  ]
+ }
+]</pre></details></div></article><article class="card" data-mode="brand"><div class="shot"><img loading="lazy" src="thumbs/acronym.jpg" alt="acronym" onerror="this.parentNode.classList.add('missing');this.remove()"><span>no still yet</span></div><div class="meta"><div class="row"><h3>acronym</h3><span class="tag brand">Brand</span></div><p>Letter stack that fills one letter per word (F / A / S / T).</p><details><summary>reel.json (times relative to the window)</summary><pre>[
+ {
+  &quot;type&quot;: &quot;acronym&quot;,
+  &quot;hold&quot;: 0.4,
+  &quot;items&quot;: [
+   {
+    &quot;letter&quot;: &quot;F&quot;,
+    &quot;word&quot;: &quot;Fast&quot;,
+    &quot;at&quot;: 0.2
+   },
+   {
+    &quot;letter&quot;: &quot;A&quot;,
+    &quot;word&quot;: &quot;Affordable&quot;,
+    &quot;at&quot;: 0.7
+   },
+   {
+    &quot;letter&quot;: &quot;S&quot;,
+    &quot;word&quot;: &quot;Simple&quot;,
+    &quot;at&quot;: 1.2
+   },
+   {
+    &quot;letter&quot;: &quot;T&quot;,
+    &quot;word&quot;: &quot;Tough&quot;,
+    &quot;at&quot;: 1.7
+   }
+  ]
+ }
+]</pre></details></div></article><article class="card" data-mode="brand"><div class="shot"><img loading="lazy" src="thumbs/timecode.jpg" alt="timecode" onerror="this.parentNode.classList.add('missing');this.remove()"><span>no still yet</span></div><div class="meta"><div class="row"><h3>timecode</h3><span class="tag brand">Brand</span></div><p>Running HH:MM:SS:FF counter, seconds in --accent. Day-X series, speed claims.</p><details><summary>reel.json (times relative to the window)</summary><pre>[
+ {
+  &quot;type&quot;: &quot;timecode&quot;,
+  &quot;y&quot;: 660,
+  &quot;label&quot;: &quot;Day 1&quot;
+ }
+]</pre></details></div></article></div></section><section id="camera"><h2>Camera</h2><div class="grid"><article class="card" data-mode="brand"><div class="shot"><img loading="lazy" src="thumbs/punch.jpg" alt="punch" onerror="this.parentNode.classList.add('missing');this.remove()"><span>no still yet</span></div><div class="meta"><div class="row"><h3>punch</h3><span class="tag brand">Brand</span></div><p>Hard punch-in (reads as a second angle) or a slow push with <code>push</code>.</p><details><summary>reel.json (times relative to the window)</summary><pre>[
+ {
+  &quot;type&quot;: &quot;punch&quot;,
+  &quot;scale&quot;: 1.2
+ }
+]</pre></details></div></article><article class="card" data-mode="brand"><div class="shot"><img loading="lazy" src="thumbs/scene.jpg" alt="scene" onerror="this.parentNode.classList.add('missing');this.remove()"><span>no still yet</span></div><div class="meta"><div class="row"><h3>scene</h3><span class="tag brand">Brand</span></div><p>Mood-picture beat: shot graded to an emotion (blue, green, red, mono, warm, cold) with rays, orbit lines, stars, light leak.</p><details><summary>reel.json (times relative to the window)</summary><pre>[
+ {
+  &quot;type&quot;: &quot;scene&quot;,
+  &quot;look&quot;: &quot;blue&quot;
+ }
+]</pre></details></div></article><article class="card" data-mode="ugc"><div class="shot"><img loading="lazy" src="thumbs/punch-ugc.jpg" alt="punch (UGC)" onerror="this.parentNode.classList.add('missing');this.remove()"><span>no still yet</span></div><div class="meta"><div class="row"><h3>punch (UGC)</h3><span class="tag ugc">UGC</span></div><p>Same effect in UGC mode, here at 1.45x framed high.</p><details><summary>reel.json (times relative to the window)</summary><pre>[
+ {
+  &quot;type&quot;: &quot;punch&quot;,
+  &quot;scale&quot;: 1.45,
+  &quot;origin&quot;: &quot;50% 20%&quot;
+ }
+]</pre></details></div></article></div></section><section id="native-text-ugc"><h2>Native text (UGC)</h2><div class="grid"><article class="card" data-mode="ugc"><div class="shot"><img loading="lazy" src="thumbs/ugc-hook.jpg" alt="ugc-hook" onerror="this.parentNode.classList.add('missing');this.remove()"><span>no still yet</span></div><div class="meta"><div class="row"><h3>ugc-hook</h3><span class="tag ugc">UGC</span></div><p>Hook in native TikTok text, two short lines. Also allowed in brand mode.</p><details><summary>reel.json (times relative to the window)</summary><pre>[
+ {
+  &quot;type&quot;: &quot;ugc-hook&quot;,
+  &quot;text&quot;: &quot;ranking every\nwater bottle color 👀&quot;,
+  &quot;y&quot;: &quot;16%&quot;
+ }
+]</pre></details></div></article><article class="card" data-mode="ugc"><div class="shot"><img loading="lazy" src="thumbs/ugc-pop.jpg" alt="ugc-pop" onerror="this.parentNode.classList.add('missing');this.remove()"><span>no still yet</span></div><div class="meta"><div class="row"><h3>ugc-pop</h3><span class="tag ugc">UGC</span></div><p>Mid-video label or quip. Also allowed in brand mode.</p><details><summary>reel.json (times relative to the window)</summary><pre>[
+ {
+  &quot;type&quot;: &quot;ugc-pop&quot;,
+  &quot;text&quot;: &quot;leak proof lid 🔒&quot;
+ }
+]</pre></details></div></article><article class="card" data-mode="ugc"><div class="shot"><img loading="lazy" src="thumbs/ugc-cta.jpg" alt="ugc-cta" onerror="this.parentNode.classList.add('missing');this.remove()"><span>no still yet</span></div><div class="meta"><div class="row"><h3>ugc-cta</h3><span class="tag ugc">UGC</span></div><p>Closing call to action from the brief.</p><details><summary>reel.json (times relative to the window)</summary><pre>[
+ {
+  &quot;type&quot;: &quot;ugc-cta&quot;,
+  &quot;text&quot;: &quot;tap the link to shop&quot;
+ }
+]</pre></details></div></article><article class="card" data-mode="ugc"><div class="shot"><img loading="lazy" src="thumbs/ugc-offer.jpg" alt="ugc-offer" onerror="this.parentNode.classList.add('missing');this.remove()"><span>no still yet</span></div><div class="meta"><div class="row"><h3>ugc-offer</h3><span class="tag ugc">UGC</span></div><p>Price box: kicker, struck old price, price, code.</p><details><summary>reel.json (times relative to the window)</summary><pre>[
+ {
+  &quot;type&quot;: &quot;ugc-offer&quot;,
+  &quot;kicker&quot;: &quot;This week&quot;,
+  &quot;was&quot;: &quot;$109&quot;,
+  &quot;price&quot;: &quot;$89&quot;,
+  &quot;sub&quot;: &quot;Code DEMO20&quot;
+ }
+]</pre></details></div></article><article class="card" data-mode="ugc"><div class="shot"><img loading="lazy" src="thumbs/ugc-check.jpg" alt="ugc-check" onerror="this.parentNode.classList.add('missing');this.remove()"><span>no still yet</span></div><div class="meta"><div class="row"><h3>ugc-check</h3><span class="tag ugc">UGC</span></div><p>✅ checklist, one line per benefit as it&#x27;s said.</p><details><summary>reel.json (times relative to the window)</summary><pre>[
+ {
+  &quot;type&quot;: &quot;ugc-check&quot;,
+  &quot;at&quot;: 0.1,
+  &quot;text&quot;: &quot;leak proof&quot;,
+  &quot;y&quot;: &quot;20%&quot;
+ },
+ {
+  &quot;type&quot;: &quot;ugc-check&quot;,
+  &quot;at&quot;: 0.55,
+  &quot;text&quot;: &quot;keeps it cold&quot;,
+  &quot;y&quot;: &quot;27%&quot;
+ },
+ {
+  &quot;type&quot;: &quot;ugc-check&quot;,
+  &quot;at&quot;: 1.0,
+  &quot;text&quot;: &quot;fits a cup holder&quot;,
+  &quot;y&quot;: &quot;34%&quot;
+ }
+]</pre></details></div></article><article class="card" data-mode="ugc"><div class="shot"><img loading="lazy" src="thumbs/ugc-acronym.jpg" alt="ugc-acronym" onerror="this.parentNode.classList.add('missing');this.remove()"><span>no still yet</span></div><div class="meta"><div class="row"><h3>ugc-acronym</h3><span class="tag ugc">UGC</span></div><p>Native-text letter stack; each line pops in and stays.</p><details><summary>reel.json (times relative to the window)</summary><pre>[
+ {
+  &quot;type&quot;: &quot;ugc-acronym&quot;,
+  &quot;y&quot;: &quot;15%&quot;,
+  &quot;x&quot;: &quot;9%&quot;,
+  &quot;items&quot;: [
+   {
+    &quot;letter&quot;: &quot;F&quot;,
+    &quot;text&quot;: &quot;fast&quot;,
+    &quot;at&quot;: 0.2
+   },
+   {
+    &quot;letter&quot;: &quot;A&quot;,
+    &quot;text&quot;: &quot;affordable&quot;,
+    &quot;at&quot;: 0.7
+   },
+   {
+    &quot;letter&quot;: &quot;S&quot;,
+    &quot;text&quot;: &quot;simple setup&quot;,
+    &quot;at&quot;: 1.2
+   },
+   {
+    &quot;letter&quot;: &quot;T&quot;,
+    &quot;text&quot;: &quot;tough build&quot;,
+    &quot;at&quot;: 1.7
+   }
+  ]
+ }
+]</pre></details></div></article><article class="card" data-mode="ugc"><div class="shot"><img loading="lazy" src="thumbs/ugc-tag.jpg" alt="ugc-tag" onerror="this.parentNode.classList.add('missing');this.remove()"><span>no still yet</span></div><div class="meta"><div class="row"><h3>ugc-tag</h3><span class="tag ugc">UGC</span></div><p>TikTok color-block chips, tilted pop. Word-by-word color titles.</p><details><summary>reel.json (times relative to the window)</summary><pre>[
+ {
+  &quot;type&quot;: &quot;ugc-tag&quot;,
+  &quot;y&quot;: &quot;17%&quot;,
+  &quot;size&quot;: 88,
+  &quot;stagger&quot;: 0.15,
+  &quot;chips&quot;: [
+   {
+    &quot;text&quot;: &quot;WHAT&quot;,
+    &quot;color&quot;: &quot;#111111&quot;
+   },
+   {
+    &quot;text&quot;: &quot;YOUR&quot;,
+    &quot;color&quot;: &quot;#F59AC0&quot;
+   },
+   {
+    &quot;text&quot;: &quot;BOTTLE&quot;,
+    &quot;color&quot;: &quot;#2340C8&quot;
+   },
+   {
+    &quot;text&quot;: &quot;COLOR&quot;,
+    &quot;color&quot;: &quot;#6F3FC8&quot;
+   },
+   {
+    &quot;text&quot;: &quot;SAYS&quot;,
+    &quot;color&quot;: &quot;#FFD60A&quot;
+   }
+  ]
+ }
+]</pre></details></div></article><article class="card" data-mode="ugc"><div class="shot"><img loading="lazy" src="thumbs/ugc-image.jpg" alt="ugc-image" onerror="this.parentNode.classList.add('missing');this.remove()"><span>no still yet</span></div><div class="meta"><div class="row"><h3>ugc-image</h3><span class="tag ugc">UGC</span></div><p>Feature card: image, title, body and stats.</p><details><summary>reel.json (times relative to the window)</summary><pre>[
+ {
+  &quot;type&quot;: &quot;ugc-image&quot;,
+  &quot;src&quot;: &quot;work/_menu-assets/sample.png&quot;,
+  &quot;width&quot;: &quot;100%&quot;,
+  &quot;y&quot;: &quot;11%&quot;,
+  &quot;aspect&quot;: &quot;1 / 1&quot;,
+  &quot;title&quot;: &quot;Feature card&quot;,
+  &quot;body&quot;: &quot;A short line on what this feature does for you.&quot;,
+  &quot;stats&quot;: [
+   [
+    &quot;3&quot;,
+    &quot;levels&quot;
+   ],
+   [
+    &quot;99%&quot;,
+    &quot;say it works&quot;
+   ]
+  ]
+ }
+]</pre></details></div></article></div></section><section id="grades"><h2>Grades</h2><p class=sub>Same frame through each grade in effects/grades/ (.txt filter chains or .cube LUTs).</p><div class="grid"><article class="card" data-mode="ugc"><div class="shot"><img loading="lazy" src="thumbs/grade-none.jpg" alt="No grade" onerror="this.parentNode.classList.add('missing');this.remove()"><span>no still yet</span></div><div class="meta"><div class="row"><h3>No grade</h3><span class="tag ugc">UGC</span></div><p>Straight off the phone (UGC default).</p></div></article><article class="card" data-mode="brand"><div class="shot"><img loading="lazy" src="thumbs/grade-applelog-709.jpg" alt="applelog-709" onerror="this.parentNode.classList.add('missing');this.remove()"><span>no still yet</span></div><div class="meta"><div class="row"><h3>applelog-709</h3><span class="tag brand">Brand</span></div><p><code>--grade applelog-709</code>, or config <code>default_grade</code>.</p></div></article><article class="card" data-mode="brand"><div class="shot"><img loading="lazy" src="thumbs/grade-applelog-709-darker.jpg" alt="applelog-709-darker" onerror="this.parentNode.classList.add('missing');this.remove()"><span>no still yet</span></div><div class="meta"><div class="row"><h3>applelog-709-darker</h3><span class="tag brand">Brand</span></div><p><code>--grade applelog-709-darker</code>, or config <code>default_grade</code>.</p></div></article></div></section></main><div id="zoom"><img alt=""></div>
+<script>
+const z=document.getElementById('zoom');
+document.querySelectorAll('.card img').forEach(i=>i.onclick=()=>{z.firstChild.src=i.src;z.style.display='flex'});
+z.onclick=()=>z.style.display='none';
+document.querySelectorAll('.filter button').forEach(b=>b.onclick=()=>{
+ document.querySelectorAll('.filter button').forEach(x=>x.classList.toggle('on',x===b));
+ document.querySelectorAll('.card').forEach(c=>c.classList.toggle('hide',b.dataset.f!=='all'&&c.dataset.mode!==b.dataset.f));
+ try{localStorage.setItem('menu-filter',b.dataset.f)}catch(e){}});
+try{const f=localStorage.getItem('menu-filter');f&&document.querySelector(`[data-f="${f}"]`)?.click()}catch(e){}
+</script></body></html>

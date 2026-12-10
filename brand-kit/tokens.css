@@ -1,0 +1,37 @@
+/* Brand tokens: the look of every brand-mode reel.
+   `python3 scripts/reel.py build` inlines this file at the top of each composition, before effects/effects.css,
+   so editing a value here changes every reel on its next build. The values below are neutral placeholders:
+   swap in your own palette, fonts and motion timing.
+
+   Fonts: a family named here must be loadable inside the composition. The kit ships these in effects/fonts/
+   (all OFL): Inter, Montserrat, Playfair Display, Instrument Serif (italic), Cormorant / Cormorant Garamond
+   (italic), Fraunces (italic), Fredoka, Anton, Antonio, Lobster. To use your own font, put the file in
+   brand-kit/fonts/ (the build copies it next to the composition) and declare it here, e.g.
+     @font-face { font-family: "My Display"; src: url("fonts/MyDisplay-Bold.woff2") format("woff2"); font-weight: 700; }
+   Sizes in effects.css are for a 1080x1920 canvas. */
+
+:root {
+  /* colour */
+  --accent:   #5CC8FF;  /* primary accent: spoken-word highlight, title type, starred *words*, CTA fill */
+  --accent-2: #FF5C8A;  /* second accent: the offset "echo" shadow under display type, strike-throughs, card borders */
+  --ink:      #121316;  /* darkest: text on light cards, full-frame card fill, outlines */
+  --paper:    #F4F4F1;  /* lightest: caption and title text over footage, light card fill */
+  --slate:    #2C3540;  /* deep mid-tone: default title-card background, avatar fill */
+
+  /* type */
+  --font-display: "Montserrat", "Inter", sans-serif;          /* bold caps titles (weight 700) */
+  --font-serif:   "Playfair Display", Georgia, serif;         /* intro line over a title, serif payoffs */
+  --font-body:    "Inter", system-ui, sans-serif;             /* captions, labels, UI cards */
+
+  /* motion (effects.js reads these; ms or s) */
+  --dur-fast:   120ms;  /* caption pops, small bounces */
+  --dur-base:   200ms;  /* fades and exits */
+  --dur-slow:   320ms;  /* pop-ins with overshoot */
+  --dur-reveal: 480ms;  /* rise / blur-in reveals */
+
+  /* easing (optional; effects.js reads cubic-bezier() values, anything else keeps the default) */
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-out:      cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in:       cubic-bezier(0.4, 0, 1, 1);
+  --ease-settle:   cubic-bezier(0.34, 1.36, 0.64, 1);
+}

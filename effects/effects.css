@@ -1,0 +1,448 @@
+/* Effects library: effect styles for brand-mode reels.
+   Colours, fonts and motion come from the tokens in brand-kit/tokens.css. Sizes are for a 1080x1920 canvas
+   (roughly 2.2x the web type scale, since a phone shows the frame at ~480px wide). */
+
+@font-face { font-family: "Anton";   src: url("fonts/Anton-Regular.ttf") format("truetype"); font-weight: 400; }
+@font-face { font-family: "Antonio"; src: url("fonts/Antonio-Variable.ttf") format("truetype"); font-weight: 100 700; }
+@font-face { font-family: "Lobster"; src: url("fonts/Lobster-Regular.ttf") format("truetype"); font-weight: 400; }
+@font-face { font-family: "Inter";   src: url("fonts/Inter-Variable.ttf") format("truetype"); font-weight: 100 900; }
+@font-face { font-family: "Montserrat"; src: url("fonts/Montserrat-Variable.ttf") format("truetype"); font-weight: 100 900; }
+@font-face { font-family: "Instrument Serif"; src: url("fonts/InstrumentSerif-Italic.ttf") format("truetype"); font-weight: 400; font-style: italic; }
+@font-face { font-family: "Cormorant Garamond"; src: url("fonts/CormorantGaramond-Italic-Variable.ttf") format("truetype"); font-weight: 300 700; font-style: italic; }
+@font-face { font-family: "Cormorant"; src: url("fonts/Cormorant-Italic-Variable.ttf") format("truetype"); font-weight: 300 700; font-style: italic; }
+@font-face { font-family: "Fredoka"; src: url("fonts/Fredoka-Variable.ttf") format("truetype"); font-weight: 300 700; font-stretch: 75% 125%; }
+@font-face { font-family: "Fraunces"; src: url("fonts/Fraunces-Italic-Variable.ttf") format("truetype"); font-weight: 100 900; font-style: italic; }
+@font-face { font-family: "Playfair Display"; src: url("fonts/PlayfairDisplay-Variable.ttf") format("truetype"); font-weight: 400 900; font-style: normal; }
+@font-face { font-family: "Playfair Display"; src: url("fonts/PlayfairDisplay-Italic-Variable.ttf") format("truetype"); font-weight: 400 900; font-style: italic; }
+
+:root {
+  /* Internal names for the brand tokens (brand-kit/tokens.css, inlined before this file by `reel.py build`).
+     The fallbacks only apply when tokens.css is missing. Shades are mixed from the tokens, so a new palette
+     carries through without more edits. */
+  --wm-accent: var(--accent, #5CC8FF);
+  --wm-accent-2: var(--accent-2, #FF5C8A);
+  --wm-accent-2-text: color-mix(in srgb, var(--wm-accent-2) 80%, white);
+  --wm-slate: var(--slate, #2C3540);
+  --wm-slate-900: color-mix(in srgb, var(--wm-slate) 65%, black);
+  --wm-paper: var(--paper, #F4F4F1);
+  --wm-paper-50: color-mix(in srgb, var(--wm-paper) 50%, white);
+  --wm-ink: var(--ink, #121316);
+  --wm-ink-800: color-mix(in srgb, var(--wm-ink) 88%, white);
+  --wm-muted: color-mix(in srgb, var(--wm-ink) 62%, var(--wm-paper));
+  --wm-muted-dark: color-mix(in srgb, var(--wm-paper) 65%, var(--wm-ink));
+  --wm-box: color-mix(in srgb, var(--wm-ink) 80%, transparent);
+  --wm-font-display: var(--font-display, "Montserrat", var(--wm-font-body));
+  --wm-font-serif: var(--font-serif, "Playfair Display", Georgia, serif);
+  --wm-font-body: var(--font-body, "Inter", system-ui, sans-serif);
+
+  /* Instagram Reels safe area (Instagram Edits overlay): keep type out of the top ~17%, ~16% each side, and the bottom caption/UI band. */
+  --wm-safe-top: 330px;
+  --wm-safe-bottom: 420px;
+  --wm-safe-side: 175px;
+  --wm-safe-right: 175px;
+}
+
+html, body { margin: 0; background: var(--wm-ink); }
+#root { position: relative; width: 100%; height: 100%; overflow: hidden; background: var(--wm-ink); }
+
+/* Camera layer: the cut/graded talking-head plus B-roll. Punch-ins scale #cam, never the timed <video>. */
+#cam, .wm-broll { position: absolute; inset: 0; overflow: hidden; }
+#cam video, .wm-broll video, .wm-broll img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+/* Graphics layer. Effects are plain positioned nodes driven by the GSAP timeline (not timed clips). */
+#fx { position: absolute; inset: 0; pointer-events: none; }
+.wm-node { position: absolute; visibility: hidden; opacity: 0; }
+.wm-row { left: 0; right: 0; display: flex; justify-content: center; }
+
+/* ---------- captions ---------- */
+.wm-cap {
+  left: 0; right: 0; top: var(--wm-cap-y, 1400px);
+  display: flex; justify-content: center;
+}
+.wm-cap-box {
+  max-width: 860px;
+  padding: 0;
+  background: none;
+  color: var(--wm-paper);
+  font: 600 50px/1.18 var(--wm-font-body);
+  text-shadow: 0 2px 10px rgba(23, 26, 31, 0.55), 0 1px 2px rgba(23, 26, 31, 0.6);
+  letter-spacing: -0.01em;
+  text-align: center;
+}
+.wm-cap-word { display: inline-block; margin: 0 0.12em; }
+.wm-cap-word.wm-em { color: var(--wm-accent); }
+/* minimal caption styles ("word", "yellow"): Inter, sentence case, tight tracking, a light shadow instead of an outline */
+.wm-cap-min .wm-cap-box {
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.12;
+  text-shadow: 0 1px 2px rgba(23, 26, 31, 0.45), 0 4px 18px rgba(23, 26, 31, 0.35);
+}
+.wm-cap-one .wm-cap-box { font-weight: 700; letter-spacing: -0.03em; }
+
+/* ---------- titles (serif intro line + display caps in the accent with a tight accent-2 echo, optional Lobster word) ---------- */
+.wm-title {
+  left: var(--wm-safe-side); right: var(--wm-safe-side);
+  display: flex; flex-direction: column; align-items: center; text-align: center;
+}
+/* Intro line above the title: --font-serif, sentence case, paper white. No chip, no underline. */
+.wm-label {
+  display: inline-block;
+  padding: 0;
+  background: none;
+  color: var(--wm-paper);
+  text-shadow: 0 3px 14px rgba(23, 26, 31, 0.45);
+  font: 500 82px/1 var(--wm-font-serif);
+  letter-spacing: 0;
+  text-transform: none;
+  margin-bottom: 8px;
+}
+.wm-script {
+  display: block;
+  color: var(--wm-accent);
+  font: 400 96px/1 "Lobster", cursive;
+  margin-bottom: 0.06em;
+  transform-origin: center;
+  position: relative; z-index: 1;
+}
+.wm-anton {
+  display: block;
+  color: var(--wm-accent);
+  font: 700 93px/1.02 var(--wm-font-display);
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* ---------- setup-payoff (small setup line, big payoff, small aside) ---------- */
+.wm-sp {
+  left: 90px; right: 90px;
+  display: flex; flex-direction: column; align-items: center; text-align: center;
+  color: var(--wm-paper);
+  text-shadow: 0 3px 16px rgba(23, 26, 31, 0.5), 0 1px 3px rgba(23, 26, 31, 0.45);
+}
+.wm-sp-word { display: inline-block; }
+.wm-sp-word.acc { color: var(--wm-sp-acc, var(--wm-accent)); }
+/* accent "marker": the starred word sits on a block of the accent colour, ink text, no shadow */
+.wm-sp-acc-marker .wm-sp-word.acc {
+  color: var(--wm-sp-mink, var(--wm-ink)); background: var(--wm-sp-acc, var(--wm-accent));
+  padding: 0 0.14em 0.04em; border-radius: 0.1em; text-shadow: none;
+}
+/* accent "swipe": a highlighter stroke behind the starred word (a tilted block on a pseudo-element, so GSAP keeps the word's transform) */
+.wm-sp-acc-swipe .wm-sp-word.acc { position: relative; z-index: 0; color: var(--wm-ink); text-shadow: none; padding: 0 0.06em; }
+.wm-sp-acc-swipe .wm-sp-word.acc::before {
+  content: ""; position: absolute; z-index: -1; left: -0.1em; right: -0.1em; top: 0.16em; bottom: 0.02em;
+  background: var(--wm-sp-acc, var(--wm-accent)); border-radius: 0.08em 0.18em 0.1em 0.2em; transform: rotate(-2.5deg) skewX(-10deg);
+}
+/* accent "italic": the starred word switches to Playfair Display italic in the accent colour */
+.wm-sp-acc-italic .wm-sp-word.acc { font-family: "Playfair Display", Georgia, serif; font-style: italic; font-weight: 700; letter-spacing: -0.01em; }
+.wm-sp-setup { font: 600 48px/1.15 var(--wm-font-body); letter-spacing: -0.01em; margin-bottom: 6px; }
+.wm-sp-payoff { white-space: nowrap; line-height: 1.02; }
+.wm-sp-aside { margin-top: 14px; font-size: 46px; line-height: 1.15; }
+/* display: Playfair Display Bold payoff, italic aside */
+.wm-sp-display .wm-sp-payoff { font: 800 150px/1.02 "Playfair Display", Georgia, serif; letter-spacing: -0.015em; }
+.wm-sp-display .wm-sp-aside { font-family: "Playfair Display", Georgia, serif; font-style: italic; font-weight: 600; font-size: 50px; }
+/* serif: --font-serif payoff and aside, upright */
+.wm-sp-serif .wm-sp-payoff { font: 500 150px/1.02 var(--wm-font-serif); letter-spacing: -0.02em; }
+.wm-sp-serif .wm-sp-aside { font-family: var(--wm-font-serif); font-weight: 500; }
+/* sans: --font-display bold in sentence case, tight tracking, no echo */
+.wm-sp-sans .wm-sp-payoff { font: 700 140px/1.02 var(--wm-font-display); letter-spacing: -0.035em; }
+.wm-sp-sans .wm-sp-aside { font: 500 46px/1.15 var(--wm-font-body); }
+/* pair / pairmix: the "Font Pairing Guide" look (DaVinci italic + Fredoka). Fraunces Italic stands in for DaVinci
+   (paid); swap the family name here if you license it. The setup line becomes a Fredoka caps label in an outlined pill. */
+.wm-sp-pair .wm-sp-setup, .wm-sp-pairmix .wm-sp-setup {
+  font: 600 40px/1 "Fredoka", sans-serif; text-transform: uppercase; letter-spacing: 0.02em;
+  border: 4px solid currentColor; border-radius: 999px; padding: 8px 28px 10px; margin-bottom: 16px;
+  box-shadow: 0 3px 14px rgba(23, 26, 31, 0.25);
+}
+.wm-sp-pair .wm-sp-payoff {
+  font: italic 600 160px/1 "Fraunces", Georgia, serif; letter-spacing: -0.02em;
+  font-variation-settings: "SOFT" 50, "WONK" 1, "opsz" 144;
+}
+.wm-sp-pairmix .wm-sp-payoff { font: 600 124px/1.02 "Fredoka", sans-serif; text-transform: uppercase; letter-spacing: -0.005em; }
+.wm-sp-pairmix .wm-sp-word.acc {
+  font: italic 600 1.22em/1 "Fraunces", Georgia, serif; text-transform: none; letter-spacing: -0.02em;
+  font-variation-settings: "SOFT" 50, "WONK" 1, "opsz" 144;
+}
+.wm-sp-pair .wm-sp-aside, .wm-sp-pairmix .wm-sp-aside { font: 500 44px/1.15 "Fredoka", sans-serif; }
+/* helv: Helvetica Neue Bold X Instrument Serif Italic (system Helvetica Neue on macOS) */
+.wm-sp-helv .wm-sp-setup { font: 500 46px/1.15 "Helvetica Neue", Helvetica, Arial, sans-serif; letter-spacing: -0.01em; }
+.wm-sp-helv .wm-sp-payoff { font: 700 150px/1 "Helvetica Neue", Helvetica, Arial, sans-serif; letter-spacing: -0.045em; word-spacing: 0.08em; }
+.wm-sp-helv .wm-sp-word.acc { font: italic 400 1.08em/1 "Instrument Serif", Georgia, serif; letter-spacing: -0.02em; }
+.wm-sp-helv .wm-sp-aside { font: 500 44px/1.15 "Helvetica Neue", Helvetica, sans-serif; }
+/* interblack: Inter Black X Apple Garamond Light Italic. Apple Garamond is not licensable, so Cormorant Garamond Light Italic stands in. */
+.wm-sp-interblack .wm-sp-payoff { font: 900 146px/1 "Inter", sans-serif; letter-spacing: -0.045em; word-spacing: 0.14em; }
+.wm-sp-interblack .wm-sp-word.acc { font: italic 300 1.2em/1 "Cormorant Garamond", Georgia, serif; letter-spacing: -0.015em; }
+.wm-sp-interblack .wm-sp-aside { font: 500 44px/1.15 "Inter", sans-serif; }
+/* playmont: Playfair Display + Montserrat. Line 1 Playfair Display (regular, *word* italic), line 2 Montserrat ExtraBold caps */
+.wm-sp-playmont .wm-sp-setup { font: 800 40px/1.1 "Montserrat", sans-serif; text-transform: uppercase; letter-spacing: 0.06em; }
+.wm-sp-playmont .wm-sp-payoff { font: 400 128px/1 "Playfair Display", Georgia, serif; letter-spacing: -0.02em; }
+.wm-sp-playmont .wm-sp-payoff.wm-sp-l2 { font: 800 118px/1 "Montserrat", sans-serif; text-transform: uppercase; letter-spacing: -0.01em; margin-top: 4px; }
+.wm-sp-playmont .wm-sp-word.acc { font-style: italic; }
+.wm-sp-playmont .wm-sp-aside { font: 700 40px/1.15 "Montserrat", sans-serif; text-transform: uppercase; letter-spacing: 0.06em; }
+/* brand: the brand lockup (--font-display caps in the accent, accent-2 echo) with a body-font setup line */
+.wm-sp-brand .wm-sp-payoff { font: 700 130px/1.02 var(--wm-font-display); letter-spacing: -0.01em; color: var(--wm-accent); text-shadow: none; }
+.wm-sp-brand .wm-sp-aside { font: 500 46px/1.15 var(--wm-font-serif); }
+
+/* bg: a TikTok-style block behind each setup-payoff line (reads on busy or bright footage) */
+.wm-sp-bg .wm-sp-setup, .wm-sp-bg .wm-sp-payoff, .wm-sp-bg .wm-sp-aside {
+  width: fit-content; margin-left: auto; margin-right: auto; padding: 0.06em 0.22em 0.1em; border-radius: 0.16em;
+  text-shadow: none; box-decoration-break: clone; -webkit-box-decoration-break: clone;
+}
+.wm-sp-bg .wm-sp-setup { margin-bottom: 0; border-radius: 0.3em 0.3em 0 0; padding: 0.14em 0.5em 0.06em; }
+.wm-sp-bg .wm-sp-payoff + .wm-sp-payoff { margin-top: -2px; }
+.wm-sp-bg-paper .wm-sp-setup, .wm-sp-bg-paper .wm-sp-payoff, .wm-sp-bg-paper .wm-sp-aside { background: var(--wm-paper); color: var(--wm-ink); }
+.wm-sp-bg-ink .wm-sp-setup, .wm-sp-bg-ink .wm-sp-payoff, .wm-sp-bg-ink .wm-sp-aside { background: rgba(14, 15, 18, 0.92); color: var(--wm-paper); }
+.wm-sp-bg-glass .wm-sp-setup, .wm-sp-bg-glass .wm-sp-payoff, .wm-sp-bg-glass .wm-sp-aside { background: rgba(14, 15, 18, 0.5); color: var(--wm-paper);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+.wm-sp-bg-paper.wm-sp-acc-text .wm-sp-word.acc { color: color-mix(in srgb, var(--wm-accent) 70%, black); }
+.wm-sp .wm-sp-word.pop { color: var(--wm-sp-pop, #3FD26B); }
+.wm-sp-bg-paper .wm-sp-word.pop { color: var(--wm-sp-pop, #1E9E45); }
+
+/* ---------- scene (mood picture beats: graded camera + light) ---------- */
+.wm-scene { inset: 0; overflow: hidden; }
+.wm-scene > div { position: absolute; inset: 0; }
+.wm-scene-tint { mix-blend-mode: color; opacity: 0.9; }
+.look-blue .wm-scene-tint { mix-blend-mode: color; }
+.look-red::after { content: ""; position: absolute; inset: 0; background: radial-gradient(60% 40% at 50% 38%, rgba(255, 40, 60, 0.22), transparent 70%); }
+.wm-scene-rays { background:
+    radial-gradient(28% 70% at 50% -8%, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.12) 55%, transparent 75%),
+    radial-gradient(120% 90% at 50% 40%, transparent 45%, rgba(0, 0, 0, 0.75) 100%); mix-blend-mode: screen; }
+.look-red .wm-scene-rays, .look-mono .wm-scene-rays { mix-blend-mode: normal; background:
+    radial-gradient(26% 72% at 50% -10%, rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0.08) 55%, transparent 76%),
+    radial-gradient(110% 85% at 50% 42%, transparent 40%, rgba(0, 0, 0, 0.8) 100%); }
+.wm-scene-orbit svg { width: 100%; height: 100%; }
+.wm-scene-orbit circle, .wm-scene-orbit line { fill: none; stroke: rgba(255, 255, 255, 0.55); stroke-width: 2.5; }
+.wm-scene-stars i { position: absolute; width: 14px; height: 14px; margin: -7px; background: #fff; border-radius: 2px;
+  box-shadow: 0 0 12px 4px rgba(255, 255, 255, 0.7); transform: rotate(45deg); }
+.wm-scene-leak { background: linear-gradient(100deg, transparent 20%, rgba(255, 170, 90, 0.55) 45%, rgba(255, 90, 140, 0.35) 60%, transparent 80%);
+  mix-blend-mode: screen; filter: blur(30px); }
+.look-cold .wm-scene-leak { background: linear-gradient(100deg, transparent 20%, rgba(120, 255, 220, 0.45) 45%, rgba(255, 200, 120, 0.3) 62%, transparent 82%); }
+.look-green .wm-scene-leak { background: linear-gradient(100deg, transparent 20%, rgba(190, 255, 120, 0.4) 48%, transparent 78%); }
+.wm-scene-grain { opacity: 0.22; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
+.wm-scene-flash { inset: 0; background: #fff; }
+
+/* ---------- kinetic phrase compositions (small Helvetica Neue + big Instrument Serif Italic / caps, emotion glow) ---------- */
+.wm-kin { left: 90px; right: 90px; display: flex; justify-content: center; color: var(--wm-paper);
+  --kin-c: var(--wm-accent); --kin-small: 46px; --kin-big: 150px; }
+.wm-kin-inner { display: flex; flex-direction: column; align-items: center; text-align: center; transform-style: preserve-3d; }
+.wm-kin-line { display: flex; justify-content: center; align-items: baseline; gap: 0 0.28em; white-space: nowrap; line-height: 1;
+  font-size: var(--kin-small); }
+.wm-kin-w.big, .wm-kin-w.caps { margin: 0 0.05em; }
+.wm-kin-w { display: inline-block; font: 500 1em/1.05 "Helvetica Neue", Helvetica, Arial, sans-serif; letter-spacing: -0.01em;
+  text-shadow: 0 2px 14px rgba(23, 26, 31, 0.55); }
+.wm-kin-w.big { font: italic 400 calc(var(--kin-big) / var(--kin-small) * 1em)/0.95 "Instrument Serif", Georgia, serif; color: var(--kin-c); }
+.wm-kin-w.caps { font: 700 calc(var(--kin-big) * 0.82 / var(--kin-small) * 1em)/0.95 "Helvetica Neue", Helvetica, Arial, sans-serif;
+  text-transform: uppercase; letter-spacing: -0.035em; color: var(--kin-c); }
+.wm-kin.ink .wm-kin-w { color: var(--wm-ink); text-shadow: 0 1px 12px rgba(255, 255, 255, 0.6); }
+.wm-kin.ink .wm-kin-w.big, .wm-kin.ink .wm-kin-w.caps { color: var(--kin-c); }
+.wm-kin.glow .wm-kin-w.big, .wm-kin.glow .wm-kin-w.caps {
+  text-shadow: 0 0 18px color-mix(in srgb, var(--kin-c) 70%, transparent), 0 0 48px color-mix(in srgb, var(--kin-c) 45%, transparent), 0 2px 10px rgba(23, 26, 31, 0.4); }
+
+/* ---------- stat (count-up number: Helvetica Neue number, Instrument Serif Italic suffix) ---------- */
+.wm-stat { left: 90px; right: 90px; display: flex; flex-direction: column; align-items: center; text-align: center;
+  color: var(--wm-paper); text-shadow: 0 3px 18px rgba(23, 26, 31, 0.5), 0 1px 3px rgba(23, 26, 31, 0.45); }
+.wm-stat-row { font: 700 240px/0.95 "Helvetica Neue", Helvetica, Arial, sans-serif; letter-spacing: -0.05em; white-space: nowrap;
+  font-variant-numeric: tabular-nums; }
+.wm-stat-suffix { font: italic 400 1.02em/1 "Instrument Serif", Georgia, serif; color: var(--wm-accent); letter-spacing: -0.02em; margin-left: 0.02em; }
+.wm-stat-label { margin-top: 10px; font: 500 50px/1.15 "Helvetica Neue", Helvetica, Arial, sans-serif; letter-spacing: -0.015em; }
+
+/* Full-frame title card: slate field, type centered. */
+.wm-card-bg { inset: 0; background: var(--wm-slate); }
+.wm-card-bg.ink { background: var(--wm-ink); }
+
+/* ---------- timecode counter ---------- */
+.wm-timecode {
+  left: 0; right: 0; display: flex; justify-content: center;
+  color: var(--wm-paper);
+  font: 600 40px/1 var(--wm-font-body);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+}
+.wm-timecode b { color: var(--wm-accent); font-weight: 700; }
+
+/* ---------- struck-through app icons ---------- */
+.wm-icons { left: 0; right: 0; display: flex; justify-content: center; gap: 56px; }
+.wm-icon { position: relative; width: 220px; display: flex; flex-direction: column; align-items: center; }
+.wm-icon-tile {
+  width: 200px; height: 200px; border-radius: 46px;
+  background: var(--wm-ink-800);
+  display: flex; align-items: center; justify-content: center;
+  overflow: hidden;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+}
+.wm-icon-tile img { width: 100%; height: 100%; object-fit: cover; }
+.wm-icon-letters { color: var(--wm-paper); font: 400 92px/1 "Anton", sans-serif; text-transform: uppercase; }
+.wm-icon-name { margin-top: 18px; color: var(--wm-paper); font: 600 34px/1.2 var(--wm-font-body); text-shadow: 0 2px 8px rgba(0,0,0,0.6); }
+.wm-strike {
+  position: absolute; left: -14px; right: -14px; top: 92px; height: 18px;
+  background: var(--wm-accent-2); border-radius: 9px;
+  transform-origin: left center;
+}
+
+/* ---------- UI cards (comment, CTA) ---------- */
+.wm-comment {
+  left: 110px; right: 110px;
+  display: flex; gap: 24px; align-items: flex-start;
+  padding: 30px 34px;
+  border-radius: 16px;
+  background: var(--wm-paper-50);
+  color: var(--wm-ink);
+  box-shadow: 0 12px 32px rgba(23, 26, 31, 0.35);
+}
+.wm-avatar {
+  flex: none; width: 84px; height: 84px; border-radius: 999px;
+  background: var(--wm-slate); color: var(--wm-paper);
+  display: flex; align-items: center; justify-content: center;
+  font: 700 38px/1 var(--wm-font-body); overflow: hidden;
+}
+.wm-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.wm-comment-body { flex: 1; min-width: 0; }
+.wm-comment-user { font: 700 32px/1.2 var(--wm-font-body); }
+.wm-comment-user span { font-weight: 500; color: var(--wm-muted); margin-left: 12px; }
+.wm-comment-text { margin-top: 8px; font: 400 38px/1.35 var(--wm-font-body); }
+.wm-comment-meta { margin-top: 14px; font: 600 28px/1 var(--wm-font-body); color: var(--wm-muted); }
+.wm-heart { flex: none; align-self: center; text-align: center; color: var(--wm-muted); font: 600 26px/1.2 var(--wm-font-body); }
+.wm-heart svg { display: block; width: 44px; height: 44px; margin: 0 auto 6px; }
+
+.wm-cta {
+  left: 0; right: 0; display: flex; justify-content: center;
+}
+.wm-cta-box {
+  max-width: 880px;
+  padding: 26px 40px 28px;
+  border: 3px solid var(--wm-ink);
+  border-radius: 8px;
+  background: var(--wm-accent);
+  color: var(--wm-ink);
+  font: 700 54px/1.2 var(--wm-font-body);
+  letter-spacing: -0.01em;
+  text-align: center;
+  box-shadow: 8px 8px 0 var(--wm-accent-2);
+}
+.wm-cta-box b { font: 400 64px/1 "Anton", sans-serif; letter-spacing: 0.01em; text-transform: uppercase; }
+
+.wm-image-row { left: 0; right: 0; display: flex; justify-content: center; }
+.wm-image-card {
+  padding: 18px 18px 0;
+  border: 2px solid var(--wm-accent-2-text);
+  border-radius: 16px;
+  background: var(--wm-paper-50);
+  box-shadow: 0 12px 32px rgba(23, 26, 31, 0.35);
+}
+.wm-image-card img { display: block; width: 100%; border-radius: 10px; }
+.wm-image-caption {
+  padding: 16px 6px 20px;
+  color: var(--wm-ink);
+  font: 600 34px/1.2 var(--wm-font-body);
+  text-align: center;
+}
+
+
+/* ---------- acronym (letter stack that fills in: B / D / S / M) ---------- */
+.wm-acro { left: var(--wm-safe-side); right: var(--wm-safe-right); display: flex; flex-direction: column; }
+.wm-acro-row { display: flex; align-items: center; gap: 22px; }
+.wm-acro-letter {
+  font: 400 124px/1 "Anton", sans-serif; text-align: center;
+  color: transparent; -webkit-text-stroke: 3px color-mix(in srgb, var(--wm-paper) 85%, transparent);
+  filter: drop-shadow(0 2px 6px rgba(23, 26, 31, 0.55));
+}
+.wm-acro-letter.lit { color: var(--wm-accent); -webkit-text-stroke: 0; text-shadow: 5px 5px 0 var(--wm-accent-2); filter: none; }
+.wm-acro-slot { position: relative; flex: 1; height: 100%; display: flex; align-items: center; }
+.wm-acro-word {
+  position: absolute; left: 0; white-space: nowrap;
+  font: 400 84px/1 "Anton", sans-serif; color: var(--wm-accent); letter-spacing: 0.01em;
+}
+.wm-acro-label {
+  position: absolute; left: 0; white-space: nowrap;
+  padding: 8px 16px 9px; border-radius: 6px; background: var(--wm-box);
+  color: var(--wm-paper); font: 600 34px/1 var(--wm-font-body);
+}
+
+/* ---------- tier list: split seam, tier board, color chip ---------- */
+.wm-seam { left: 0; right: 0; height: 6px; background: var(--wm-ink); }
+.wm-tier {
+  display: flex; flex-direction: column; gap: 4px;
+  padding: 4px; border-radius: 6px;
+  background: #0E0F12;
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.55);
+}
+.wm-tier-head {
+  position: absolute; left: -60px; right: -60px; bottom: 100%; margin-bottom: 18px;
+  display: flex; justify-content: center; align-items: center;
+  white-space: nowrap;
+  color: var(--wm-accent);
+  font: 700 54px/1 var(--wm-font-display);
+  letter-spacing: -0.01em; text-transform: uppercase;
+  text-shadow: 2px 2px 0 var(--wm-accent-2);
+}
+.wm-tier-row { display: flex; gap: 4px; }
+.wm-tier-label {
+  flex: none; display: flex; align-items: center; justify-content: center;
+  color: var(--wm-ink); font: 700 40px/1 var(--wm-font-display);
+}
+.wm-tier-lane {
+  flex: 1; display: flex; align-items: center; gap: 6px; padding: 0 6px;
+  background: #1C1C1C;
+}
+.wm-tier-tile { flex: none; border-radius: 6px; overflow: hidden; background: #fff; }
+.wm-tier-tile img { width: 100%; height: 100%; object-fit: contain; display: block; transform: scale(1.22); }
+.wm-tier-tile.sticker { background: transparent; overflow: visible; }
+.wm-tier-tile.sticker img { width: calc(100% - 10px); height: calc(100% - 10px); margin: 5px; transform: none;
+  filter: drop-shadow(3px 0 0 #fff) drop-shadow(-3px 0 0 #fff) drop-shadow(0 3px 0 #fff) drop-shadow(0 -3px 0 #fff) drop-shadow(0 4px 8px rgba(0,0,0,.45)); }
+.wm-chip-row { left: 0; right: 0; display: flex; justify-content: center; }
+.wm-chip {
+  padding: 18px 40px 16px; border-radius: 999px;
+  font: 700 66px/1 var(--wm-font-display);
+  letter-spacing: -0.005em; white-space: nowrap;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45), 0 0 0 4px rgba(23, 26, 31, 0.9);
+}
+.wm-image-card.bare { padding: 0; border: 0; background: none; box-shadow: none; filter: drop-shadow(0 18px 30px rgba(23, 26, 31, 0.45)); }
+.wm-image-card.bare img { border-radius: 0; }
+
+/* Variants: plain stat suffix, plain CTA, clean screenshot overlays, floating video cards */
+.wm-stat-suffix.plain { font: inherit; color: inherit; margin-left: 0; letter-spacing: inherit; }
+.wm-cta-box.plain { border: 0; background: none; box-shadow: none; color: #fff; text-shadow: 0 4px 18px rgba(0,0,0,.55); }
+.wm-cta-box.plain b { color: #FFE81A; }
+.wm-image-card.clean { padding: 0; border: 0; background: none; box-shadow: none; border-radius: 28px; overflow: hidden;
+  filter: drop-shadow(0 20px 40px rgba(0,0,0,.5)); }
+.wm-image-card.clean img { border-radius: 28px; }
+.wm-broll.ugc-broll-card { inset: auto 0 auto 0; overflow: visible; display: flex; justify-content: center; }
+.wm-broll.ugc-broll-card video, .wm-broll.ugc-broll-card img { width: var(--card-w, 560px); height: auto; object-fit: contain;
+  border-radius: 28px; box-shadow: 0 20px 44px rgba(0,0,0,.5); }
+.wm-stat-row.money { letter-spacing: 0.01em; }
+.wm-stat-row.money .wm-stat-fix { margin-right: 0.05em; }
+.wm-rain { inset: 0; overflow: hidden; perspective: 900px; pointer-events: none; }
+.wm-bill { position: absolute; top: 0; border-radius: 8px; background: linear-gradient(135deg, #8FD18A, #4E9B57);
+  border: 3px solid #E8F5E1; box-shadow: inset 0 0 0 6px #6DB86A, 0 10px 18px rgba(0,0,0,.35);
+  display: flex; align-items: center; justify-content: center; }
+.wm-bill span { font: 700 46px/1 "Helvetica Neue", Helvetica, Arial, sans-serif; color: #E8F5E1;
+  width: 1.3em; height: 1.3em; border-radius: 50%; border: 3px solid #E8F5E1; display: flex; align-items: center; justify-content: center; }
+.wm-growth-row { left: 0; right: 0; display: flex; justify-content: center; }
+.wm-growth { border-radius: 28px; overflow: hidden; background: radial-gradient(120% 90% at 50% 100%, #0F2A4F 0%, #071426 70%);
+  box-shadow: 0 24px 50px rgba(0,0,0,.5); }
+.wm-growth svg { display: block; }
+.wm-growth .grid line { stroke: rgba(120,170,255,.16); stroke-width: 2; }
+.wm-growth .grid .axis { stroke: rgba(160,200,255,.8); stroke-width: 3; filter: drop-shadow(0 0 6px #6FA8FF); }
+.wm-growth rect.b { fill: #DDEBFF; filter: drop-shadow(0 0 10px #7FB4FF) drop-shadow(0 0 22px #3D7BFF); }
+.wm-growth .line { fill: none; stroke: #7CFF6B; stroke-width: 9; stroke-linecap: round; stroke-linejoin: round;
+  filter: drop-shadow(0 0 8px #7CFF6B) drop-shadow(0 0 18px #2ECC40); }
+.wm-growth .head { fill: #7CFF6B; filter: drop-shadow(0 0 10px #7CFF6B); }
+.wm-sp.wm-sp-keybold .wm-sp-word.acc { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-style: normal; font-weight: 700;
+  font-size: 1em; letter-spacing: -0.04em; }
+.wm-flag { position: absolute; filter: drop-shadow(0 16px 30px rgba(0,0,0,.45)); }
+.wm-flag-disc { position: absolute; inset: 0; border-radius: 50%; overflow: hidden; border: 8px solid #fff; box-sizing: border-box;
+  display: flex; align-items: center; justify-content: center; color: var(--wm-ink); font: 700 1em/1 var(--wm-font-display); }
+.wm-flag-disc img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.wm-flag .ring { position: absolute; inset: 0; border-radius: 50%; border: 6px solid #fff; }
+.wm-bill.img { background: none; border: 0; box-shadow: none; border-radius: 4px; overflow: hidden; filter: drop-shadow(0 10px 14px rgba(0,0,0,.4)); }
+.wm-bill.img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.wm-stat-icon { display: inline-flex; align-items: center; width: 0.62em; margin-right: 0.12em; }
+.wm-stat-icon svg { width: 100%; height: auto; display: block; }
+.wm-gifts { left: 0; right: 0; display: flex; flex-direction: column; align-items: center; }
+.wm-gifts-row { display: flex; align-items: flex-end; gap: 26px; }
+.wm-gift { filter: drop-shadow(0 14px 22px rgba(0,0,0,.4)); }
+.wm-gift svg { width: 100%; height: 100%; display: block; }
+.wm-gifts-label { margin-top: 18px; font: 700 64px/1 "Helvetica Neue", Helvetica, Arial, sans-serif; letter-spacing: -0.03em; color: #fff;
+  text-shadow: 0 4px 18px rgba(0,0,0,.45); }

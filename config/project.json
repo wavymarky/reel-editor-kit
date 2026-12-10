@@ -1,0 +1,21 @@
+{
+  "_comment": "Project settings read by scripts/reel.py at start. A missing file or a missing key falls back to the defaults shown here. Every key is documented in config/README.md.",
+
+  "spelling_fixes": {
+    "_comment": "Whisper mishearings fixed in every caption, e.g. \"chat gbt\": \"ChatGPT\" or \"acme co\": \"AcmeCo\". Keys match up to 3 neighbouring words, case and punctuation ignored. A take's own edl.json \"fixes\" win over these."
+  },
+  "always_banned": [],
+  "keep_case": [],
+
+  "finals_dir": null,
+  "chat_copy_max_mb": 29,
+
+  "default_grade": null,
+  "default_caption_style": "sleek-word",
+  "lowercase_first_letter": false,
+  "strip_trailing_periods": true,
+
+  "whisper_bin": "tools/whisper.cpp/build/bin/whisper-cli",
+  "whisper_model": "models/ggml-large-v3-turbo.bin",
+  "sfx_dirs": ["assets/sfx", ".claude/skills/media-use/audio/assets/sfx", ".agents/skills/media-use/audio/assets/sfx"]
+}

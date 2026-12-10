@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <!-- Product CGI starter. Edit the CONFIG block in the module script,
+         the text below, and the beat times. See .claude/skills/product-cgi/SKILL.md -->
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.181.2/build/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.181.2/examples/jsm/"
+        }
+      }
+    </script>
+    <style>
+      @font-face { font-family: "Antonio"; src: url("assets/Antonio-Variable.ttf") format("truetype"); font-weight: 100 700; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1080px; height: 1920px; overflow: hidden; background: #1d3a72; }
+      /* brand studio gradient: deep at the top, lighter + a soft glow behind the product. Swap these blues for the brand color. */
+      #root {
+        position: relative; width: 1080px; height: 1920px; overflow: hidden;
+        background:
+          radial-gradient(120% 70% at 50% 62%, rgba(190, 214, 245, 0.85) 0%, rgba(120, 160, 220, 0.35) 45%, rgba(0, 0, 0, 0) 75%),
+          linear-gradient(180deg, #17336b 0%, #2c5596 38%, #5f8cc8 70%, #9fbde4 100%);
+      }
+      #stage { position: absolute; inset: 0; }
+      #three-layer { width: 1080px; height: 1920px; display: block; }
+      .line { display: block; overflow: hidden; }
+      .line span { display: inline-block; will-change: transform; }
+      #hook {
+        position: absolute; left: 0; right: 0; top: 230px; text-align: center;
+        font-family: "Antonio", sans-serif; font-weight: 700; font-size: 168px; line-height: 0.98;
+        text-transform: uppercase; color: #fff; text-shadow: 0 4px 30px rgba(10, 25, 60, 0.4);
+      }
+      #specs {
+        position: absolute; left: 96px; top: 250px;
+        font-family: "Antonio", sans-serif; font-weight: 700; font-size: 80px; line-height: 1.06;
+        letter-spacing: 0.01em; text-transform: uppercase; white-space: nowrap;
+        color: rgba(214, 228, 252, 0.92); text-shadow: 0 2px 18px rgba(10, 25, 60, 0.35);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="11" data-width="1080" data-height="1920">
+      <div id="stage" class="clip" data-start="0" data-duration="11" data-track-index="0">
+        <canvas id="three-layer" width="1080" height="1920"></canvas>
+      </div>
+      <div id="hook" class="clip" data-start="0" data-duration="11" data-track-index="2">
+        <div class="line"><span id="h1">Hook line</span></div>
+        <div class="line"><span id="h2">goes here.</span></div>
+      </div>
+      <div id="specs" class="clip" data-start="0" data-duration="11" data-track-index="1">
+        <div class="line"><span id="l1">Feature one</span></div>
+        <div class="line"><span id="l2">Feature two</span></div>
+        <div class="line"><span id="l3">Feature three</span></div>
+      </div>
+    </div>
+
+    <script>
+      // ---------- text: one paused timeline. Beat times must match BEATS in the 3D script.
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+      const BRIGHT = "rgba(255,255,255,1)", BASE = "rgba(214,228,252,0.92)";
+      tl.fromTo("#h1", { yPercent: 110 }, { yPercent: 0, duration: 0.7, ease: "expo.out" }, 0.1);
+      tl.fromTo("#h2", { yPercent: 110 }, { yPercent: 0, duration: 0.7, ease: "expo.out" }, 0.25);
+      tl.to("#h1, #h2", { yPercent: -110, duration: 0.45, ease: "power3.in", stagger: 0.06 }, 1.55);
+      const IN = (id, at) => { tl.set(id, { color: BRIGHT }, at); tl.fromTo(id, { yPercent: 110, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.8, ease: "expo.out" }, at); };
+      const DIM = (id, at) => tl.to(id, { color: BASE, opacity: 0.45, duration: 0.4, ease: "power2.out" }, at);
+      IN("#l1", 2.9);                    // feature 1: shown while it opens + fills
+      DIM("#l1", 5.2); IN("#l2", 5.2);   // feature 2: the close / snap
+      DIM("#l2", 6.6); IN("#l3", 6.6);   // feature 3: edge-on (slim) / back
+      tl.to("#l1, #l2, #l3", { color: BASE, opacity: 1, duration: 0.6, ease: "power2.out" }, 9.4);
+      tl.set({}, {}, 11);
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+
+    <script type="module">
+      import * as THREE from "three";
+      import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+      import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
+
+      // ======================= CONFIG =======================
+      // SHAPE: "slab" (box / wallet / phone / card), "tin" (puck with a lid), "bottle" (lathe profile)
+      const CONFIG = {
+        SHAPE: "tin",
+        size: { w: 0.70, h: 0.84, d: 0.05, r: 0.06 },          // slab: real proportions from photos
+        tin: { r: 0.34, body: 0.16, lid: 0.06 },
+        bottle: { profile: [[0, 0], [0.2, 0], [0.22, 0.02], [0.22, 0.6], [0.12, 0.72], [0.08, 0.78], [0.08, 0.9], [0, 0.9]] },
+        tex: {                                                  // drop real textures in assets/ (make_textures.py)
+          front: "assets/front.jpg", back: "assets/back.jpg", edge: "assets/edge.jpg",
+          label: "assets/label.jpg", lid: "assets/lid.jpg", bump: "assets/front-bump.jpg",
+        },
+        color: 0xf2f1ed,                                        // fallback body colour when a texture is missing
+        tipPitch: 0.6,                                          // how far it tips its top toward camera (0.6 tin/bottle, 0.95 to look into a slim case)
+        lidOpen: 1.35,                                          // tin lid hinge angle when open (radians)
+        items: { n: 10, w: 0.1, h: 0.2, t: 0.03, color: 0xfbf9f4 },   // small things that drop in (0 = none)
+      };
+      // beats (seconds): spin in -> open -> items drop -> close/snap -> edge-on -> back -> hero
+      const BEATS = { TIP0: 1.8, TIP1: 2.6, OPEN0: 2.55, OPEN1: 3.2, DROP0: 3.3, GAP: 0.1, FALL: 0.42,
+                      CLOSE0: 5.0, SNAP: 5.2, UNTIP0: 5.5, UNTIP1: 6.3, EDGE0: 6.6, EDGE1: 7.6, BACK0: 8.1, BACK1: 9.1, HERO0: 9.6, HERO1: 10.5 };
+      // ======================================================
+
+      const W = 1080, H = 1920;
+      const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById("three-layer"), alpha: true, antialias: true, preserveDrawingBuffer: true });
+      renderer.setSize(W, H, false); renderer.setPixelRatio(1);
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.95;
+      const scene = new THREE.Scene();
+      scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
+      scene.environmentIntensity = 0.55;
+      const camera = new THREE.PerspectiveCamera(28, W / H, 0.1, 50);
+      camera.position.set(0, -0.15, 4.2); camera.lookAt(0, -0.3, 0);
+
+      // textures: a missing file just leaves the material on its fallback colour
+      const loader = new THREE.TextureLoader();
+      function mat(url, opts = {}, srgb = true) {
+        const m = new THREE.MeshStandardMaterial({ color: CONFIG.color, roughness: 0.55, ...opts });
+        if (url) loader.load(url, (t) => { if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; m.map = t; m.color.set(0xffffff); m.needsUpdate = true; renderAt(lastT); }, undefined, () => {});
+        return m;
+      }
+
+      const product = new THREE.Group();      // yaw / pitch live here
+      const holder = new THREE.Group();       // position / scale
+      holder.add(product); scene.add(holder);
+      let lidPivot = null, mouthY = 0, innerR = 0.25, innerD = 0.02;
+
+      if (CONFIG.SHAPE === "slab") {
+        const { w, h, d, r } = CONFIG.size;
+        const edge = mat(CONFIG.tex.edge);
+        const box = new THREE.Mesh(new RoundedBoxGeometry(w, h, d, 6, r), [edge, edge, edge, edge, mat(CONFIG.tex.front, { roughness: 0.6 }), mat(CONFIG.tex.back)]);
+        product.add(box);
+        mouthY = h / 2; innerR = w * 0.4; innerD = d * 0.3;
+        CONFIG.items.n = 0;   // a solid box can't take items: for a case that opens, build the parametric walls in references/geometry.md
+      } else if (CONFIG.SHAPE === "tin") {
+        const { r, body, lid } = CONFIG.tin;
+        const side = mat(CONFIG.tex.label, { roughness: 0.3 });
+        const plastic = new THREE.MeshPhysicalMaterial({ color: CONFIG.color, roughness: 0.32, clearcoat: 0.6, clearcoatRoughness: 0.2 });
+        const b = new THREE.Mesh(new THREE.CylinderGeometry(r, r * 0.97, body, 72, 1, true), side); b.position.y = body / 2;
+        const inner = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.95, r * 0.93, body, 72, 1, true), new THREE.MeshStandardMaterial({ color: 0xdfe2e6, roughness: 0.5, side: THREE.BackSide })); inner.position.y = body / 2;
+        const floor = new THREE.Mesh(new THREE.CircleGeometry(r * 0.96, 72), plastic); floor.rotation.x = -Math.PI / 2; floor.position.y = 0.003;
+        const bottom = new THREE.Mesh(new THREE.CircleGeometry(r * 0.97, 72), plastic); bottom.rotation.x = Math.PI / 2;
+        product.add(b, inner, floor, bottom);
+        // lid hinges at the back edge (a jar lid would just lift: animate lidPivot.position instead)
+        lidPivot = new THREE.Group(); lidPivot.position.set(0, body, -r); product.add(lidPivot);
+        const lidG = new THREE.Group(); lidG.position.set(0, 0, r); lidPivot.add(lidG);
+        const top = new THREE.Mesh(new THREE.CylinderGeometry(r + 0.012, r + 0.012, lid, 72), plastic); top.position.y = lid / 2;
+        const bead = new THREE.Mesh(new THREE.TorusGeometry(r - 0.012, 0.02, 16, 72), plastic); bead.rotation.x = Math.PI / 2; bead.position.y = lid;
+        const label = new THREE.Mesh(new THREE.CircleGeometry(r - 0.02, 72), mat(CONFIG.tex.lid, { roughness: 0.42 })); label.rotation.x = -Math.PI / 2; label.position.y = lid + 0.003;
+        const under = new THREE.Mesh(new THREE.CircleGeometry(r + 0.012, 72), plastic); under.rotation.x = Math.PI / 2; under.position.y = -0.001;   // solid underside
+        lidG.add(top, bead, label, under);
+        product.position.y = -body / 2;
+        mouthY = body; innerR = r * 0.7; innerD = r * 0.6;
+      } else {
+        const pts = CONFIG.bottle.profile.map(([x, y]) => new THREE.Vector2(x, y));
+        const body = new THREE.Mesh(new THREE.LatheGeometry(pts, 96), new THREE.MeshPhysicalMaterial({ color: CONFIG.color, roughness: 0.15, clearcoat: 1 }));
+        const lab = new THREE.Mesh(new THREE.CylinderGeometry(0.224, 0.224, 0.35, 96, 1, true), mat(CONFIG.tex.label, { roughness: 0.4 })); lab.position.y = 0.3;
+        product.add(body, lab); product.position.y = -0.45;
+        CONFIG.items.n = 0;
+      }
+
+      // ---------- small items: soft pillows dropped in one by one (seeded, deterministic)
+      function rng(seed) { return () => { seed |= 0; seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+      const R = rng(7);
+      const { n: N, w: PW, h: PH, t: PT } = CONFIG.items;
+      const itemGeo = new THREE.BoxGeometry(PW, PH, PT, 10, 20, 2);
+      { const p = itemGeo.attributes.position;
+        for (let i = 0; i < p.count; i++) {
+          const x = p.getX(i) / (PW / 2), y = p.getY(i) / (PH / 2);
+          p.setZ(i, p.getZ(i) * (0.25 + 0.75 * Math.max(0, 1 - Math.abs(x) ** 3) * Math.max(0, 1 - Math.abs(y) ** 6)));
+        }
+        itemGeo.computeVertexNormals(); }
+      const itemMat = new THREE.MeshStandardMaterial({ color: CONFIG.items.color, roughness: 0.92 });
+      const items = [];
+      for (let i = 0; i < N; i++) {
+        const m = new THREE.Mesh(itemGeo, itemMat); m.visible = false; product.add(m);
+        const flat = CONFIG.SHAPE === "tin";
+        const rest = flat ? new THREE.Vector3((R() - 0.5) * innerR, 0.03 + (i % 3) * 0.02, (R() - 0.5) * innerD)
+                          : new THREE.Vector3((R() - 0.5) * innerR, mouthY - 0.25 - 0.2 * R(), (R() - 0.5) * innerD);
+        items.push({ m, rest, start: new THREE.Vector3(rest.x * 0.5, mouthY + 0.45 + R() * 0.1, 0), t0: BEATS.DROP0 + i * BEATS.GAP,
+          rot: flat ? [-Math.PI / 2, 0, R() * 3] : [0, (R() - 0.5) * 1.2, (R() - 0.5)], spin: (R() - 0.5) * 6 });
+      }
+
+      // ---------- light
+      scene.add(new THREE.HemisphereLight(0xdfe9ff, 0x1c335f, 1.1));
+      const key = new THREE.DirectionalLight(0xffffff, 2.3); key.position.set(-2.2, 2.6, 3.0); scene.add(key);
+      const rim = new THREE.DirectionalLight(0x9cc4ff, 2.0); rim.position.set(2.5, 1.2, -2.5); scene.add(rim);
+      const top = new THREE.DirectionalLight(0xffffff, 1.2); top.position.set(0.3, 3.5, 1.5); scene.add(top);
+
+      // ---------- motion, all from time
+      const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+      const easeOut = (x) => 1 - Math.pow(1 - x, 3);
+      const easeInOut = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+      const backOut = (x) => { const c1 = 1.4, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
+      const seg = (t, a, b) => clamp((t - a) / (b - a));
+      const PI = Math.PI, B = BEATS;
+
+      function yawAt(t) {
+        if (t < B.TIP0) return -2.9 + 2.65 * easeOut(seg(t, 0, B.TIP0));                              // spin in
+        return -0.25 + 0.25 * easeInOut(seg(t, B.TIP0, B.TIP1))                                       // square up
+          + 1.52 * easeInOut(seg(t, B.EDGE0, B.EDGE1))                                                // edge-on
+          + (PI - 0.22 - 1.52) * easeInOut(seg(t, B.BACK0, B.BACK1))                                  // back
+          + (PI + 0.07) * easeInOut(seg(t, B.HERO0, B.HERO1));                                        // hero front
+      }
+      const tip = (t) => easeInOut(seg(t, B.TIP0, B.TIP1)) - easeInOut(seg(t, B.UNTIP0, B.UNTIP1));
+      function openAt(t) {
+        if (t < B.CLOSE0) return clamp(backOut(seg(t, B.OPEN0, B.OPEN1)), 0, 1.06);
+        if (t < B.SNAP) { const c = seg(t, B.CLOSE0, B.SNAP); return 1 - c * c * c; }               // pulled shut
+        const b = seg(t, B.SNAP, B.SNAP + 0.3); return 0.05 * Math.sin(PI * b) * (1 - b);           // tiny rebound
+      }
+
+      let lastT = 0;
+      function renderAt(t) {
+        lastT = t;
+        const open = N || lidPivot ? openAt(t) : 0;
+        if (lidPivot) lidPivot.rotation.x = -CONFIG.lidOpen * open;
+        for (const it of items) {
+          it.m.visible = t >= it.t0 && !(open < 0.1 && t > B.SNAP && CONFIG.SHAPE === "slab");
+          if (t < it.t0) continue;
+          const k = clamp((t - it.t0) / B.FALL), f = k * k, dt = t - it.t0 - B.FALL;
+          it.m.position.lerpVectors(it.start, it.rest, f);
+          if (k >= 1) it.m.position.y += 0.012 * Math.exp(-dt * 12) * Math.sin(dt * 40);              // settle
+          it.m.rotation.set(it.rot[0] * f, it.rot[1] * f, it.rot[2] * f + it.spin * (1 - f) * 0.3);
+        }
+        const intro = easeOut(seg(t, 0, 1.6));
+        const pitch = 0.16 + (CONFIG.tipPitch - 0.16) * tip(t);                                                   // tips its top toward camera
+        product.rotation.set(pitch + 0.03 * Math.sin(t * 0.9), yawAt(t), -0.07 * (1 - seg(t, B.TIP0, B.TIP1)) + 0.02 * Math.sin(t * 0.7), "YXZ");
+        holder.position.set(0, -0.42 - 0.35 * (1 - intro) - 0.04 * tip(t) + 0.02 * Math.sin(t * 1.3), 0);
+        const pulse = 0.035 * Math.exp(-Math.pow((t - B.SNAP - 0.03) / 0.07, 2));                     // the snap
+        holder.scale.setScalar((0.82 + 0.18 * intro) * (1 + 0.05 * tip(t)) * (1 + pulse));
+        renderer.render(scene, camera);
+      }
+
+      window.addEventListener("hf-seek", (e) => renderAt(e.detail.time));
+      THREE.DefaultLoadingManager.onLoad = () => renderAt(window.__hfThreeTime || 0);
+      renderAt(window.__hfThreeTime || 0);
+    </script>
+  </body>
+</html>

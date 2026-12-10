@@ -1,0 +1,445 @@
+/* UGC style pack: a native creator look for paid client content (plain TikTok/Instagram-editor text).
+   Deliberately contains NOTHING from your brand kit (no brand-kit/tokens.css colours or fonts, no grade): client
+   content should look like a creator's own post, not like your channel.
+   Positions use the --safe-* variables that reel.py sets on #root per aspect ratio. */
+
+@font-face {
+  font-family: "TikTok Sans";
+  src: url("fonts/TikTokSans-Variable.ttf") format("truetype");
+  font-weight: 300 900;
+  font-stretch: 75% 150%;
+}
+@font-face { font-family: "Fredoka"; src: url("fonts/Fredoka-Variable.ttf") format("truetype"); font-weight: 300 700; font-stretch: 75% 125%; }
+
+:root {
+  --ugc-white: #FFFFFF;
+  --ugc-black: #000000;
+  --ugc-accent: #000000; /* overridden by the brief's accent color (reel.accent) */
+  --ugc-font: "TikTok Sans", sans-serif; /* emoji come from Chrome's system fallback; naming the 180MB emoji font makes the renderer try to load it as a web font */
+}
+
+html, body { margin: 0; background: #000; }
+#root { position: relative; width: 100%; height: 100%; overflow: hidden; background: #000; }
+
+#cam, .wm-broll { position: absolute; inset: 0; overflow: hidden; }
+#cam video, .wm-broll video, .wm-broll img { width: 100%; height: 100%; object-fit: cover; display: block; }
+/* Wider-than-source aspects: blurred fill behind a fitted copy (set by reel.py). */
+#cam.fit video#talk { object-fit: contain; }
+#cam .ugc-fill { position: absolute; inset: -40px; width: calc(100% + 80px); height: calc(100% + 80px); object-fit: cover; filter: blur(36px) brightness(0.7); }
+
+#fx { position: absolute; inset: 0; pointer-events: none; }
+.wm-node { position: absolute; visibility: hidden; opacity: 0; }
+
+/* ---------- captions (talking format): one word, UPPERCASE, condensed heavy, white + black outline ---------- */
+.wm-cap {
+  /* equal side margins (the wider of the two safe insets) so text centers on the frame, not the safe box */
+  left: max(var(--safe-left), var(--safe-right)); right: max(var(--safe-left), var(--safe-right)); top: var(--wm-cap-y, 72%);
+  display: flex; justify-content: center;
+}
+.wm-cap-box {
+  max-width: 100%;
+  color: var(--ugc-white);
+  font-family: var(--ugc-font);
+  font-weight: 800;
+  font-stretch: 75%;
+  font-size: 64px;
+  line-height: 1.1;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  text-align: center;
+  -webkit-text-stroke: 8px var(--ugc-black);
+  paint-order: stroke fill;
+  text-shadow: 0 3px 6px rgba(0, 0, 0, 0.35);
+}
+.wm-cap-word { display: inline-block; margin: 0 0.12em; }
+.wm-cap-word.wm-em { color: var(--ugc-white); }
+
+/* ---------- native text (hook, labels, quips, CTA): TikTok's own text look ---------- */
+.ugc-row { left: max(var(--safe-left), var(--safe-right)); right: max(var(--safe-left), var(--safe-right)); display: flex; justify-content: center; }
+.ugc-say {
+  max-width: 690px; /* wraps a hook into two short lines, like text typed in the TikTok editor */
+  white-space: pre-line; /* "\n" in the text forces a line break */
+  color: var(--ugc-white);
+  font-family: var(--ugc-font);
+  font-weight: 600;
+  font-size: 74px;
+  line-height: 1.16;
+  letter-spacing: -0.005em;
+  text-align: center;
+  -webkit-text-stroke: 6px rgba(0, 0, 0, 0.6);
+  paint-order: stroke fill;
+  text-shadow: 0 2px 5px rgba(0, 0, 0, 0.4);
+}
+/* shadow: true on hook/pop/CTA text: no outline, soft drop shadow (the Instagram editor text look) */
+.ugc-say.ugc-shadow {
+  -webkit-text-stroke: 0;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.55), 0 6px 26px rgba(0, 0, 0, 0.45);
+}
+/* ugc-tag: color-block chips (fill and ink set per chip in ugc.js) */
+.ugc-tagrow { flex-wrap: wrap; align-items: center; gap: 12px 14px; }
+.ugc-tag {
+  display: inline-block;
+  padding: 12px 24px 10px;
+  border-radius: 16px;
+  font-family: var(--ugc-font);
+  font-weight: 900;
+  font-stretch: 75%;
+  font-size: 84px;
+  line-height: 1;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  box-shadow: 0 6px 0 rgba(0, 0, 0, 0.28), 0 10px 24px rgba(0, 0, 0, 0.25);
+  visibility: hidden;
+}
+/* "box": true — TikTok's white text-box variant */
+.ugc-box {
+  max-width: 820px;
+  white-space: pre-line;  /* \n in text forces a break, e.g. a hook's emoji on its own line */
+  padding: 14px 26px 16px;
+  border-radius: 14px;
+  background: var(--ugc-white);
+  color: var(--ugc-black);
+  font-family: var(--ugc-font);
+  font-weight: 700;
+  font-size: 50px;
+  line-height: 1.2;
+  text-align: center;
+}
+
+/* "box": "red" — red title bar (reaction-reel style): white bold caps on red, full-ish width */
+.ugc-box.ugc-box-red {
+  max-width: 900px;
+  background: #E5262A;
+  color: #FFFFFF;
+  font-weight: 800;
+  font-size: 54px;
+  line-height: 1.12;
+  text-transform: uppercase;
+  white-space: pre-line;
+  border-radius: 18px;
+  padding: 16px 30px 18px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+}
+
+/* "box": "classic" — TikTok Classic text-box: heavy serif caps, black on a white box that hugs each line */
+@font-face { font-family: "Playfair Display"; src: url("fonts/PlayfairDisplay-Variable.ttf") format("truetype"); font-weight: 400 900; }
+.ugc-box.ugc-box-classic {
+  max-width: 900px; background: none; padding: 0; border-radius: 0; box-shadow: none;
+  font-family: "Playfair Display", serif; font-weight: 900; font-size: 64px; line-height: 1.32;
+  text-transform: uppercase; letter-spacing: -0.005em; color: #000;
+}
+.ugc-classic-line {
+  background: #fff; padding: 4px 22px 8px; border-radius: 16px;
+  -webkit-box-decoration-break: clone; box-decoration-break: clone;
+}
+
+/* ---------- offer / price callout (client briefs only; boxed so numbers stay legible) ---------- */
+.ugc-offer-box {
+  padding: 22px 38px 26px;
+  border-radius: 18px;
+  background: var(--ugc-white);
+  color: var(--ugc-black);
+  text-align: center;
+  font-family: var(--ugc-font);
+}
+.ugc-offer-kicker { font-weight: 700; font-size: 34px; line-height: 1.2; }
+.ugc-offer-main { font-weight: 900; font-size: 100px; line-height: 1; color: var(--ugc-accent); margin: 6px 0 4px; }
+.ugc-offer-was { font-weight: 600; font-size: 44px; text-decoration: line-through; opacity: 0.55; margin-right: 18px; vertical-align: middle; }
+.ugc-offer-sub { font-weight: 600; font-size: 34px; line-height: 1.25; }
+
+/* ---------- small outlined line (a brief-required "#ad" or legal line) ---------- */
+.ugc-text {
+  left: var(--safe-left); right: var(--safe-right); display: flex;
+  color: var(--ugc-white);
+  font-family: var(--ugc-font);
+  font-weight: 600;
+  font-size: 36px;
+  line-height: 1.2;
+  -webkit-text-stroke: 4px rgba(0, 0, 0, 0.6);
+  paint-order: stroke fill;
+}
+/* outline: true: solid thin black outline, no shadow (the "5 things worth your money" trend text) */
+.ugc-say.ugc-outline { -webkit-text-stroke: 7px #000; text-shadow: none; }
+
+/* ---------- numbered list (ugc-list): left-aligned rows, numbers first, items cut in ---------- */
+.ugc-list { display: flex; flex-direction: column; align-items: flex-start; }
+.ugc-list-row { display: flex; align-items: center; gap: 0.22em; white-space: nowrap; }
+.ugc-list .ugc-say { max-width: none; font-size: 1em; line-height: 1; text-align: left; }
+.ugc-list-num { min-width: 0; } /* no fixed number column: same gap after every number, like the trend's TikTok text */
+
+/* ---------- checklist line (ugc-check): left-aligned so stacked lines line up ---------- */
+.ugc-check { display: flex; align-items: center; gap: 18px; white-space: nowrap; transform-origin: left center; }
+.ugc-check-mark { font-size: 56px; line-height: 1; }
+.ugc-check-text { max-width: none; font-size: 64px; text-align: left; }
+
+/* ugc-image: brand still over the camera */
+.ugc-image-row { pointer-events: none; filter: drop-shadow(0 18px 40px rgba(0,0,0,.45)); }
+.ugc-image { display: block; height: auto; }
+.ugc-preload { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.ugc-card { font-family: var(--ugc-font); background: #1f1f1f; padding: 16px 16px 26px; box-sizing: border-box; overflow: hidden; }
+.ugc-card .ugc-image { border-radius: 16px; }
+.ugc-card-title { color: #fff; font-weight: 700; font-size: 44px; line-height: 1.1; margin: 22px 8px 10px; letter-spacing: -0.01em; }
+.ugc-card-body { color: #b9b9b9; font-size: 25px; line-height: 1.35; margin: 0 8px; }
+.ugc-card-stats { display: flex; gap: 90px; margin: 22px 8px 0; }
+.ugc-card-stat b { display: block; color: #fff; font-size: 46px; font-weight: 700; line-height: 1; }
+.ugc-card-stat span { display: block; color: #9a9a9a; font-size: 18px; letter-spacing: 0.12em; text-transform: uppercase; margin-top: 8px; }
+/* broll "card": a clip (e.g. a screen recording) floating over the camera instead of covering it */
+.wm-broll.ugc-broll-card { inset: auto 0 auto 0; overflow: visible; display: flex; justify-content: center; }
+.wm-broll.ugc-broll-card img { width: var(--card-w, 560px); height: auto; object-fit: contain; border-radius: 28px; box-shadow: 0 18px 40px rgba(0,0,0,.45); }
+.wm-broll.ugc-broll-card video { width: var(--card-w, 560px); height: auto; object-fit: contain; border-radius: 28px; box-shadow: 0 18px 40px rgba(0,0,0,.45); }
+
+/* ---------- ugc-acronym: hollow letters that fill white on their word, line beside each ---------- */
+.ugc-acro { display: flex; flex-direction: column; right: var(--safe-right); }
+.ugc-acro-row { display: flex; align-items: center; gap: 14px; white-space: nowrap; }
+.ugc-acro-letter {
+  display: inline-block; text-align: center; transform-origin: center;
+  font-family: var(--ugc-font); font-weight: 900; line-height: 1;
+  color: transparent; -webkit-text-stroke: 4px var(--ugc-white);
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.6));
+}
+.ugc-acro-letter.lit { color: var(--ugc-white); -webkit-text-stroke: 7px rgba(0, 0, 0, 0.6); paint-order: stroke fill; filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.4)); }
+.ugc-acro-text { max-width: none; font-size: 60px; text-align: left; transform-origin: left center; }
+
+/* broll "cutout": a background-removed clip (the speaker, green-screen style) standing in a corner over the demo */
+.wm-broll.ugc-cutout { inset: auto; top: auto; right: auto; width: var(--cut-w, 520px); height: auto; overflow: visible; }
+.wm-broll.ugc-cutout video { width: 100%; height: auto; object-fit: contain; filter: drop-shadow(0 10px 24px rgba(0,0,0,.45)); }
+
+/* tier-board (effects.js): S-F tier list in TikTok type */
+.wm-tier { display: flex; flex-direction: column; gap: 5px; padding: 5px; border-radius: 10px; background: #0E0F12; box-shadow: 0 14px 40px rgba(0,0,0,.5); }
+.wm-tier-head {
+  position: absolute; left: -80px; right: -80px; top: 100%; margin-top: 22px;
+  display: flex; justify-content: center; white-space: nowrap;
+  color: #fff; font-family: var(--ugc-font); font-weight: 900; font-stretch: 75%; font-size: 84px; line-height: 1;
+  text-transform: uppercase; -webkit-text-stroke: 8px #000; paint-order: stroke fill;
+}
+.wm-tier-row { display: flex; gap: 5px; }
+.wm-tier-label { flex: none; display: flex; align-items: center; justify-content: center; border-radius: 4px;
+  color: #111; font-family: var(--ugc-font); font-weight: 900; font-stretch: 75%; font-size: 52px; line-height: 1; }
+.wm-tier-lane { flex: 1; display: flex; align-items: center; gap: 6px; padding: 0 6px; background: #1C1C1C; border-radius: 4px; }
+.wm-tier-tile { flex: none; border-radius: 8px; overflow: hidden; background: #fff; }
+.wm-tier-tile img { width: 100%; height: 100%; object-fit: contain; display: block; transform: scale(1.22); }
+.wm-tier-tile.sticker { background: transparent; overflow: visible; }
+.wm-tier-tile.sticker img { width: calc(100% - 10px); height: calc(100% - 10px); margin: 5px; transform: none;
+  filter: drop-shadow(3px 0 0 #fff) drop-shadow(-3px 0 0 #fff) drop-shadow(0 3px 0 #fff) drop-shadow(0 -3px 0 #fff) drop-shadow(0 4px 8px rgba(0,0,0,.45)); }
+
+/* ---------- stopwatch (ugc-timer): tabular digits so the width doesn't jitter while it counts ---------- */
+.ugc-timer { max-width: none; font-size: 88px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* ---------- ugc-reply: TikTok "Reply to @user's comment" sticker ---------- */
+.ugc-reply {
+  display: flex; align-items: flex-start; gap: 18px; max-width: 760px; position: relative;
+  padding: 20px 28px 22px 20px; border-radius: 22px; background: #FFFFFF; color: #161823;
+  font-family: var(--ugc-font); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+}
+.ugc-reply::after { /* the bubble's tail, bottom left */
+  content: ""; position: absolute; left: 44px; bottom: -16px;
+  border-left: 16px solid transparent; border-right: 16px solid transparent; border-top: 18px solid #FFFFFF;
+}
+.ugc-reply-av { flex: none; width: 64px; height: 64px; border-radius: 50%; background: #9AA0A6; color: #fff;
+  display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 32px; }
+.ugc-reply-head { font-weight: 500; font-size: 34px; line-height: 1.2; color: rgba(22, 24, 35, 0.55); margin-top: 2px; }
+.ugc-reply-text { font-weight: 600; font-size: 50px; line-height: 1.22; margin-top: 6px; }
+
+/* ---------- ugc-review: real customer review cards, one at a time ---------- */
+.ugc-review-wrap { display: flex; flex-direction: column; align-items: center; gap: 18px; }
+.ugc-review-sum { font-family: var(--ugc-font); font-weight: 700; font-size: 40px; color: #fff;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.55), 0 0 2px rgba(0, 0, 0, 0.6); }
+.ugc-review-stage { display: grid; justify-items: center; }
+.ugc-review { grid-area: 1 / 1; box-sizing: border-box; width: 820px; padding: 26px 34px 30px; border-radius: 26px;
+  background: #FFFFFF; color: #161823; font-family: var(--ugc-font); box-shadow: 0 12px 34px rgba(0, 0, 0, 0.32); }
+.ugc-review-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.ugc-review-stars { color: #FFB400; font-size: 46px; letter-spacing: 4px; line-height: 1; }
+.ugc-review-name { font-weight: 500; font-size: 30px; color: rgba(22, 24, 35, 0.55); }
+.ugc-review-text { font-weight: 700; font-size: 50px; line-height: 1.22; margin-top: 14px; }
+.ugc-review--stars { padding: 30px 40px 32px; border-radius: 30px; text-align: left; }
+.ugc-review-bigstars { color: #FFB400; font-size: 76px; letter-spacing: 8px; line-height: 1; text-align: center;
+  text-shadow: 0 2px 0 #E89A00; }
+.ugc-review-title { font-weight: 800; font-size: 48px; line-height: 1.15; margin-top: 18px; }
+.ugc-review-body { font-weight: 500; font-size: 36px; line-height: 1.3; margin-top: 12px; color: #2B2D36; }
+.ugc-review-who { font-weight: 600; font-size: 28px; margin-top: 16px; color: rgba(22, 24, 35, 0.5); letter-spacing: 1px; }
+
+/* ---------- ugc-streak: a week of day boxes ---------- */
+.ugc-streak-col { display: flex; flex-direction: column; align-items: center; gap: 16px; }
+.ugc-streak-label { font-size: 64px; }
+.ugc-streak { display: flex; gap: 12px; }
+.ugc-streak-cell { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.ugc-streak-box {
+  display: flex; align-items: center; justify-content: center; line-height: 1; box-sizing: border-box;
+  border-radius: 20px; background: rgba(0, 0, 0, 0.42); border: 4px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
+}
+.ugc-streak-box.on { background: rgba(255, 255, 255, 0.92); }
+.ugc-streak-day { color: #fff; font-family: var(--ugc-font); font-weight: 700; font-size: 40px;
+  -webkit-text-stroke: 5px rgba(0, 0, 0, 0.6); paint-order: stroke fill; }
+
+/* ---------- ugc-meter: labelled slider ---------- */
+.ugc-meter { display: flex; flex-direction: column; align-items: stretch; gap: 14px; }
+.ugc-meter-label { max-width: none; font-size: 66px; }
+.ugc-meter-track { position: relative; height: 38px; border-radius: 19px; background: rgba(0, 0, 0, 0.45);
+  border: 4px solid rgba(255, 255, 255, 0.92); box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3); }
+.ugc-meter-fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 11px; }
+.ugc-meter-knob { position: absolute; top: 50%; width: 80px; height: 80px; margin: -40px 0 0 -40px; border-radius: 50%;
+  border: 6px solid #FFFFFF; box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4); }
+.ugc-meter-ends { display: flex; justify-content: space-between; }
+.ugc-meter-end { max-width: none; font-size: 48px; }
+.ugc-streak-box { position: relative; } .ugc-streak-mark { position: absolute; }
+
+/* ugc-sticker: big emoji / word sticker, centred on x/y */
+.ugc-sticker { position: absolute; font-size: 150px; line-height: 1; white-space: nowrap;
+  filter: drop-shadow(0 6px 14px rgba(0,0,0,.35)); }
+
+/* ugc-frost: icy edge vignette + drifting snowflakes over the whole frame */
+.ugc-frost { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.ugc-frost-edge { position: absolute; inset: 0; --frost: rgba(140, 210, 255, .55);
+  background: radial-gradient(ellipse 75% 62% at 50% 50%, transparent 52%, var(--frost) 82%, rgba(235, 248, 255, .9) 100%);
+  box-shadow: inset 0 0 120px 40px rgba(210, 240, 255, .55); mix-blend-mode: screen; }
+.ugc-frost-flake { position: absolute; color: #fff; line-height: 1; text-shadow: 0 0 10px rgba(170, 225, 255, .9), 0 2px 6px rgba(0, 40, 80, .35); }
+
+/* ugc-tile: periodic-table element tile + benefit chip */
+.ugc-tilewrap { position: absolute; display: flex; flex-direction: column; align-items: center; gap: 18px; }
+.ugc-tile { position: relative; border-radius: 22px; color: #111; font-family: var(--ugc-font);
+  box-shadow: inset 0 0 0 6px #111, 0 10px 0 rgba(0,0,0,.35), 0 16px 34px rgba(0,0,0,.35); }
+.ugc-tile-num { position: absolute; top: .1em; left: .16em; font-size: .36em; font-weight: 800; }
+.ugc-tile-sym { position: absolute; left: 0; right: 0; top: .2em; text-align: center; font-size: 1.15em; font-weight: 900; letter-spacing: -.02em; }
+.ugc-tile-name { position: absolute; left: 0; right: 0; bottom: .16em; text-align: center; font-size: .3em; font-weight: 800; text-transform: uppercase; }
+.ugc-tile-sub { font-size: 58px; white-space: nowrap; max-width: none; }
+/* ugc-count: big counting number */
+.ugc-count-col { display: flex; flex-direction: column; align-items: center; }
+.ugc-count-num { font-family: var(--ugc-font); font-weight: 900; font-stretch: 75%; font-size: 220px; line-height: .95; color: #FFD400;
+  -webkit-text-stroke: 10px #111; paint-order: stroke fill; text-shadow: 0 8px 0 rgba(0,0,0,.35); }
+.ugc-count-kicker, .ugc-count-label { font-size: 58px; max-width: 980px; white-space: nowrap; }
+.ugc-count-stars { font-size: 70px; color: #FFD400; -webkit-text-stroke: 4px #111; paint-order: stroke fill; letter-spacing: .06em; }
+/* ugc-rain: falling emoji */
+.ugc-rain { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.ugc-rain-drop { position: absolute; top: 0; line-height: 1; }
+
+/* sleek captions ("sleek", "sleek-word"): influencer look for IG feed. Sentence case, no outline, soft shadow */
+.ugc-cap-sleek .wm-cap-box {
+  text-transform: none; font-weight: 700; font-stretch: 100%; letter-spacing: -0.02em; line-height: 1.12;
+  -webkit-text-stroke: 0; max-width: 820px;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55), 0 4px 22px rgba(0, 0, 0, 0.45);
+}
+.ugc-cap-sleek .wm-cap-word { color: rgba(255, 255, 255, 0.62); }
+.ugc-cap-one .wm-cap-word { color: #FFFFFF; }
+
+/* ugc-censor: round blur patch that follows an object (inside #cam). */
+.ugc-censor { position: absolute; aspect-ratio: 1; border-radius: 50%; pointer-events: none;
+  backdrop-filter: blur(var(--censor-blur, 26px)) saturate(.6); -webkit-backdrop-filter: blur(var(--censor-blur, 26px)) saturate(.6);
+  background: rgba(40, 40, 40, .18); }
+
+/* "textFont": "clean" (reel.json): kit fonts in warm white (static text Helvetica Neue, captions Inter), no outline, soft shadow, for a cleaner influencer look
+   across the hook, pop-ups, CTA and captions. */
+@font-face { font-family: "Inter"; src: url("fonts/Inter-Variable.ttf") format("truetype"); font-weight: 100 900; }
+.ugc-clean .ugc-say, .ugc-clean .wm-cap-box {
+  font-family: "Inter", sans-serif; font-weight: 450; font-stretch: 100%; letter-spacing: -0.015em;
+  color: #F7F7F5; -webkit-text-stroke: 0; text-transform: none;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 3px 18px rgba(0, 0, 0, 0.35);
+}
+.ugc-clean .ugc-say { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-weight: 500; font-size: 70px; line-height: 1.14; letter-spacing: -0.01em; } /* static text in Helvetica Neue; captions stay Inter */
+.ugc-clean .wm-cap-box { font-size: 58px; font-weight: 500; }
+.ugc-clean .ugc-cap-sleek .wm-cap-word { color: rgba(247, 247, 245, 0.6); }
+.ugc-clean .ugc-cap-sleek .wm-cap-word.wm-on, .ugc-clean .ugc-cap-one .wm-cap-word { color: #F7F7F5; }
+
+/* ugc-burst: cutout product shots scattered over the shot, centred on their x/y */
+.ugc-burst-item { position: absolute; height: auto; visibility: hidden; }
+
+/* ugc-image sticker: white outline around a transparent cutout (stacked hard drop-shadows) */
+.ugc-sticker-cut {
+  filter: drop-shadow(5px 0 0 #fff) drop-shadow(-5px 0 0 #fff) drop-shadow(0 5px 0 #fff) drop-shadow(0 -5px 0 #fff)
+          drop-shadow(0 14px 26px rgba(0,0,0,.45));
+}
+
+/* ugc-title: stacked series title (kicker / bubbly Fredoka title / emoji) */
+.ugc-title { position: absolute; left: 0; right: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; visibility: hidden; }
+.ugc-title > * { visibility: hidden; }
+.ugc-title-kicker { font-family: var(--ugc-font); font-weight: 800; font-size: 68px; line-height: 1; color: #fff; text-shadow: 0 3px 12px rgba(0,0,0,.55); }
+.ugc-title-main { font-family: "Fredoka", sans-serif; font-weight: 700; font-stretch: 110%; font-size: 132px; line-height: 1;
+  -webkit-text-stroke: 14px #1a1a1a; paint-order: stroke fill; filter: drop-shadow(0 8px 0 rgba(0,0,0,.35)) drop-shadow(0 12px 26px rgba(0,0,0,.35)); }
+.ugc-title-emoji { font-size: 150px !important; line-height: 1.1; width: auto; margin-top: 4px; filter: drop-shadow(0 8px 18px rgba(0,0,0,.35)); }
+
+/* ugc-lens: magnifying glass + hand-drawn red circles */
+.ugc-lens { position: absolute; inset: 0; pointer-events: none; }
+.ugc-lens-marks { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.ugc-redcircle { fill: none; stroke: #FF2B2B; stroke-width: 10; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 2px 3px rgba(0,0,0,.45)); }
+.ugc-lens-glass { position: absolute; box-sizing: border-box; border-radius: 50%; border: 16px solid #F4F4F4;
+  box-shadow: 0 0 0 5px #161616, inset 0 0 0 4px rgba(0,0,0,.3), 0 20px 44px rgba(0,0,0,.45);
+  backdrop-filter: brightness(1.12) contrast(1.3) saturate(1.4); -webkit-backdrop-filter: brightness(1.12) contrast(1.3) saturate(1.4);
+  background: radial-gradient(circle at 30% 26%, rgba(255,255,255,.38), rgba(255,255,255,0) 36%); }
+.ugc-lens-handle { position: absolute; left: 86%; top: 86%; width: 40%; height: 13%; border-radius: 22px; background: #161616;
+  transform: rotate(45deg); transform-origin: 0 50%; box-shadow: 0 10px 24px rgba(0,0,0,.4); }
+/* ugc-flakes: dandruff flakes */
+.ugc-flakes { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.ugc-flake { position: absolute; background: #F7F3EA; box-shadow: 0 0 2px rgba(0,0,0,.4), inset -1px -1px 1px rgba(160,150,130,.6); }
+/* ugc-pore: skin cross-section panel */
+.ugc-pore { position: absolute; inset: 0; overflow: hidden; }
+.ugc-pore svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ugc-pore-acid { fill: #3BE8B8; filter: drop-shadow(0 0 8px rgba(59,232,184,.9)); }
+.ugc-pore-label { position: absolute; white-space: nowrap; }
+
+/* ugc-toon: full-frame cartoon scene under the B-roll layer (a corner cutout of the speaker sits on top) */
+.ugc-toon { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.ugc-toon svg { display: block; width: 100%; height: 100%; }
+/* bubble B-roll: round face-cam of the real footage, e.g. over a ugc-toon scene */
+/* Ring and shadow sit on the video, not the wrapper: the wrapper is never hidden, so a ring on it would show for the whole reel. */
+.wm-broll.ugc-bubble { inset: auto; width: var(--bub, 320px); height: var(--bub, 320px); }
+.wm-broll.ugc-bubble video { box-sizing: border-box; width: 100%; height: 100%; object-fit: cover; border-radius: 50%; border: 8px solid #fff; box-shadow: 0 12px 30px rgba(0,0,0,.35); }
+
+/* ---------- ugc-levels: people silhouettes filling to a level, age under each ---------- */
+.ugc-levels { font-family: var(--ugc-font); border: 4px solid; border-radius: 34px; padding: 26px 28px 22px; box-sizing: border-box; box-shadow: 0 18px 40px rgba(0,0,0,.35); text-align: center; }
+.ugc-levels-title { color: #fff; font-weight: 800; font-size: 56px; line-height: 1.05; letter-spacing: -0.01em; }
+.ugc-levels-sub { color: rgba(255,255,255,.75); font-weight: 600; font-size: 26px; margin-top: 6px; }
+.ugc-levels-row { display: flex; justify-content: space-between; margin-top: 22px; }
+.ugc-levels-col { display: flex; flex-direction: column; align-items: center; width: 13%; }
+.ugc-levels-fig { width: 100%; height: auto; display: block; }
+.ugc-levels-label { color: #fff; font-weight: 700; font-size: 19px; margin-top: 10px; white-space: nowrap; letter-spacing: 0.02em; }
+
+/* ---------- ugc-battery: draining battery under a label ---------- */
+.ugc-battery-col { display: flex; flex-direction: column; align-items: center; gap: 18px; }
+.ugc-battery { position: relative; height: 150px; border: 10px solid #fff; border-radius: 30px; padding: 10px; box-sizing: border-box; box-shadow: 0 10px 30px rgba(0,0,0,.35); }
+.ugc-battery::after { content: ""; position: absolute; right: -32px; top: 50%; width: 18px; height: 54px; transform: translateY(-50%); background: #fff; border-radius: 0 10px 10px 0; }
+.ugc-battery-fill { height: 100%; border-radius: 16px; }
+
+/* ---------- ugc-absorb: minerals wrapped by a carrier pass through a wall ---------- */
+.ugc-absorb-svg { width: 100%; height: auto; display: block; margin-top: 14px; overflow: visible; }
+.ugc-absorb .ab-sym { font: 800 28px var(--ugc-font); fill: #111; }
+.ugc-absorb .ab-body-label { font: 700 24px var(--ugc-font); fill: rgba(255,255,255,.7); letter-spacing: .08em; text-transform: uppercase; }
+.ugc-absorb-foot { color: #fff; font-size: 34px; font-weight: 700; margin-top: 12px; }
+
+/* ugc-pill: white offer sticker with an icon (e.g. the 90-night moon) */
+.ugc-pill { position: absolute; display: flex; align-items: center; gap: 22px; padding: 18px 40px 18px 18px; border-radius: 999px;
+  background: #fff; box-shadow: 0 14px 34px rgba(0,0,0,.35); font: 900 64px/1 var(--ugc-font); color: #111; white-space: nowrap; }
+.ugc-pill img { width: 1.9em; height: 1.9em; }
+.ugc-pill small { display: block; font-weight: 700; font-size: .47em; color: #555; margin-top: 6px; letter-spacing: .02em; }
+
+/* ugc-doodle: animated cartoon sticker (clock / plant / hose). The SVG draws past its box (spray, sparkles). */
+.ugc-doodle { position: absolute; transform-origin: 50% 50%; pointer-events: none; }
+.ugc-doodle-svg { display: block; width: 100%; height: auto; overflow: visible; }
+
+/* "box": "sticker" — brand sale-sticker look: heavy white caps on a solid block,
+   square corners, no tilt (a tilt reads as a cheap sticker). "sticker-wrap" hugs each line instead. "sticker-yellow" = TikTok yellow block. Set the block colour per reel with o.boxColor. */
+.ugc-box.ugc-box-sticker, .ugc-box.ugc-box-sticker-yellow {
+  max-width: 900px;
+  background: #D83521;
+  color: #FFFFFF;
+  font-weight: 900;
+  font-size: 56px;
+  line-height: 1.08;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+  white-space: pre-line;
+  border-radius: 0;
+  padding: 14px 26px 16px;
+  box-shadow: none;
+}
+.ugc-box.ugc-box-sticker-yellow { background: #FFE81A; }
+.ugc-box.ugc-box-sticker-wrap {
+  max-width: 900px; background: none; padding: 0; border-radius: 0; box-shadow: none;
+  color: #FFFFFF; font-weight: 900; font-size: 56px; line-height: 1.42; letter-spacing: -0.01em;
+  text-transform: uppercase; white-space: pre-line;
+}
+.ugc-sticker-line {
+  background: #D83521; padding: 4px 18px 6px; border-radius: 3px;
+  -webkit-box-decoration-break: clone; box-decoration-break: clone;
+}
+.ugc-sticker-emoji { display: inline-block; margin-top: 6px; padding: 6px 10px 8px; line-height: 1; }

@@ -1,0 +1,74 @@
+{
+  "style": "brand",
+  "captions": {
+    "maxWords": 4,
+    "hide": [
+      [
+        21.9,
+        24.4
+      ]
+    ]
+  },
+  "effects": [
+    {
+      "type": "label-title",
+      "at": 0.15,
+      "until": 3.2,
+      "label": "Day 1 of 90",
+      "script": "Honestly",
+      "text": "Bald by 40?",
+      "y": 330
+    },
+    {
+      "type": "timecode",
+      "at": 0.15,
+      "until": 3.2,
+      "y": 800
+    },
+    {
+      "type": "punch",
+      "at": 5.0,
+      "until": 7.2,
+      "scale": 1.2
+    },
+    {
+      "type": "struck-icon",
+      "at": 9.0,
+      "until": 12.4,
+      "icons": [
+        {
+          "name": "Pills",
+          "letters": "Rx"
+        },
+        {
+          "name": "Hats",
+          "letters": "Ht"
+        }
+      ]
+    },
+    {
+      "type": "comment-card",
+      "at": 14.0,
+      "until": 18.5,
+      "user": "jake.rivera",
+      "ago": "3h",
+      "text": "Does this actually work or is it placebo?",
+      "likes": 214
+    },
+    {
+      "type": "title-card",
+      "at": 21.9,
+      "until": 24.4,
+      "label": "The timeline",
+      "script": "give it",
+      "text": "90 days"
+    },
+    {
+      "type": "cta-card",
+      "at": 44.5,
+      "until": 49.1,
+      "keyword": "Hair",
+      "text": "Comment {keyword} and I’ll send you my routine"
+    }
+  ]
+}

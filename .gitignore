@@ -1,0 +1,41 @@
+# your media and renders stay local
+raw/*
+broll/*
+music/*
+assets/*
+work/*
+output/*
+!*/.gitkeep
+!assets/icons/
+assets/icons/*
+!assets/sfx/
+assets/sfx/*
+!assets/icons/.gitkeep
+!assets/sfx/.gitkeep
+
+# installed tools and models
+node_modules/
+tools/
+models/*
+!models/.gitkeep
+.agents/
+.hyperframes/
+renders/
+
+effects/menu/thumbs/
+.DS_Store
+__pycache__/
+*.log
+*.mbtree
+
+# installed by setup.sh (HeyGen's HyperFrames skills) and their lock file
+skills-lock.json
+.claude/skills/*
+!.claude/skills/reel-edit/
+!.claude/skills/brand-setup/
+!.claude/skills/script-writing/
+!.claude/skills/asmr-demo-edit/
+!.claude/skills/product-sfx/
+!.claude/skills/clone-split-reel/
+!.claude/skills/product-cgi/
+!.claude/skills/watch/
